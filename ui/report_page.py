@@ -1,4 +1,3 @@
-import pandas as pd
 import streamlit as st
 
 from src.geo_fence import check_all_zones
@@ -15,9 +14,7 @@ def render_monthly_report_page(
 ):
     st.markdown("**VTS 月度 AIS 活动报告生成**")
 
-    month_options = sorted(
-        pd.to_datetime(ais_query.df["time"]).dt.strftime("%Y-%m").unique().tolist()
-    )
+    month_options = ais_query.loader.months
     if not month_options:
         st.warning("当前 AIS 数据中没有可生成报告的月份。")
     else:
@@ -79,18 +76,18 @@ def render_monthly_report_page(
                     if z["name"] in selected_report_zone_names
                 ]
 
-        if "monthly_report_payload" not in st.session_state:
+        options = (
+            month_label, report_top_n, include_report_anomaly, anomaly_report_threshold,
+            include_report_fence, tuple(zone["name"] for zone in selected_report_zones),
+        )
+        previous = st.session_state.get("monthly_report_payload")
+        if not previous or previous.get("options") != options:
             st.session_state.monthly_report_payload = None
 
         if st.button("📄 生成月度报告", type="primary", key="generate_monthly_report"):
             year = int(month_label[:4])
             month = int(month_label[5:7])
-            month_start = pd.Timestamp(f"{month_label}-01")
-            month_end = month_start + pd.DateOffset(months=1)
-            month_df = ais_query.df[
-                (ais_query.df["time"] >= month_start)
-                & (ais_query.df["time"] < month_end)
-            ].copy()
+            month_df = ais_query.loader.month_points(month_label)
 
             if len(month_df) == 0:
                 st.warning(f"{month_label} 没有 AIS 轨迹数据。")
@@ -108,7 +105,7 @@ def render_monthly_report_page(
                             min_n=5,
                         )
 
-                    if include_report_fence:
+                    if include_report_fence and selected_report_zones:
                         report_violations = check_all_zones(month_df, selected_report_zones)
 
                     report_text = build_monthly_report_text(
@@ -122,6 +119,7 @@ def render_monthly_report_page(
                     )
 
                     st.session_state.monthly_report_payload = {
+                        "options": options,
                         "month_label": month_label,
                         "month_df": month_df,
                         "monthly_vessels": monthly_vessels,
@@ -160,7 +158,7 @@ def render_monthly_report_page(
                     .reset_index(drop=True)
                 )
                 preview_rank.insert(0, "排名", range(1, len(preview_rank) + 1))
-                st.dataframe(preview_rank, use_container_width=True, hide_index=True)
+                st.dataframe(preview_rank, width="stretch", hide_index=True)
 
             col_report_a, col_report_b = st.columns(2)
             with col_report_a:

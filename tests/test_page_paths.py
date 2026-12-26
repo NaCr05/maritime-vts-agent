@@ -103,3 +103,84 @@ def test_no_key_agent_explains_configuration_without_fake_fallback():
     text = '\n'.join(item.value for item in app.markdown)
     assert 'LLM_API_KEY' in text
     assert 'DEEPSEEK_API_KEY' not in text
+
+
+def test_replay_cross_month_and_empty_filter():
+    app = start_page('单船轨迹回放')
+    app.selectbox('replay_month').select('2020-11').run()
+    assert not app.exception and not app.error
+    assert next(m.value for m in app.metric if m.label == '数据点数') == '74'
+    assert any(m.value.endswith('/ 74') for m in app.metric if m.label == '已回放点数')
+    app.selectbox('replay_stop_ratio').select('锚泊待命 (≥50%)').run()
+    assert not app.exception and not app.error
+    assert not any(m.label == '数据点数' for m in app.metric)
+
+
+def test_options_invalidate_stale_report():
+    app = start_page('📄 月度报告', direct=True)
+    app.button('generate_monthly_report').click().run()
+    assert app.session_state['monthly_report_payload']
+    app.checkbox('monthly_report_anomaly').uncheck().run()
+    assert not app.exception and app.session_state['monthly_report_payload'] is None
+    assert not app.get('download_button')
+
+
+def test_empty_fence_is_not_reported_as_safe():
+    app = start_page('🛡️ 地理围栏')
+    app.button('fence_run').click().run()
+    assert any('选择至少一个区域' in item.value for item in app.warning)
+    assert not any('未发现进入' in item.value for item in app.success)
+    first = app.multiselect('fence_zone_select').options[0]
+    app.multiselect('fence_zone_select').select(first).run()
+    app.button('fence_run').click().run()
+    assert not app.exception and not app.error
+    assert app.session_state['fence_violations'] is not None
+
+
+@pytest.mark.parametrize("section,action", [
+    ("🗺️ 轨迹地图可视化", None),
+    ("🧭 航次识别", "run_voyage_segmentation"),
+    ("多船联合分析", None),
+    ("⚓ 停泊点分布", None),
+    ("⚓ 锚地聚类", "run_anchor_cluster"),
+    ("🏆 航行排行榜", None),
+    ("🤒 航速异常检测", "run_anomaly_btn"),
+])
+def test_analysis_sections(section, action):
+    app = start_page(section)
+    if action:
+        app.button(action).click().run()
+    assert not app.exception, [e.message for e in app.exception]
+    assert not app.error, [e.value for e in app.error]
+    if action == "run_anchor_cluster":
+        assert len(app.session_state["anchor_cluster_points"]) == 30246
+        app.slider("anchor_stop_threshold").set_value(0.7).run()
+        assert app.session_state["anchor_cluster_points"] is None
+    if action == "run_voyage_segmentation":
+        assert not app.session_state["voyage_segments"].empty
+        app.slider("voyage_min_stop_hours").set_value(4.5).run()
+        assert app.session_state["voyage_segments"] is None
+    assert not app.exception
+
+
+@pytest.mark.parametrize("tab", ["船舶风险研判", "📊 渔场热力图", "Demo 说明"])
+def test_remaining_main_tabs(tab):
+    app = AppTest.from_file(str(SCRIPT), default_timeout=45)
+    app.session_state["main_nav"] = tab
+    app.run()
+    assert not app.exception, [e.message for e in app.exception]
+    assert not app.error, [e.value for e in app.error]
+
+
+def test_reload_marks_old_messages_and_clears_previous_context():
+    app = start_page()
+    app.chat_input[0].set_value("船18330的摘要").run()
+    assert "1880" in app.session_state["messages"][-1]["content"]
+    next(btn for btn in app.button if btn.label == "重新加载 CSV 和知识库").click().run()
+    assert not app.exception and app.session_state["history_start"] == 2
+    assert any("历史回答" in item.value for item in app.caption)
+    app.chat_input[0].set_value("船18330在2020-11的摘要").run()
+    assert "指定月份" in app.session_state["messages"][-1]["content"]
+    next(btn for btn in app.button if btn.label == "清空对话").click().run()
+    assert not app.exception and not app.session_state["messages"]
+    assert app.session_state["history_start"] == 0

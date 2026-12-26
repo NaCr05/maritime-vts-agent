@@ -55,7 +55,9 @@ This asks for the statistical summary of vessel `18330`. One representative rout
 
 Expand **查看 AI 调用的工具** to inspect the chosen tool, its arguments and a preview of its result. Maps and full document downloads live on the separate analysis pages.
 
-The Agent registers **13 tools, including `direct_answer`**, and permits at most five LLM turns. If the first response contains no tool call, it adds one retry prompt. Later text can still be returned without a data-tool call, so the tool log matters when checking numerical claims.
+The Agent offers **13 tools** and allows five model turns. It validates parameters before a query, retries a missing call once and withholds an answer when the last tool round failed or explicit vessel IDs lack coverage. Only definition questions may use `direct_answer`. Review the tool log for numeric claims. Tool success alone cannot guarantee that a model interpreted every field correctly.
+
+For monthly comparisons, summaries, rankings, low-speed points, clusters and voyages, the tools accept `year` and `month` together. Only samples inside that month count, including partial voyages. For explicit calendar months such as `2020-11` the agent requires results for those months and the requested IDs. These checks cannot validate every factual claim in free-form text.
 
 ## Quick start
 
@@ -104,15 +106,15 @@ Leave `LLM_API_KEY` empty to use direct AIS analysis after initialization. The n
 streamlit run app.py
 ```
 
-The default local address is `http://localhost:8501`. The current startup path also initializes the embedding model before rendering any page: first use can require a model download even when no LLM key is configured. Set `VTS_HF_CACHE_DIR` if a writable model-cache location is needed. Restart Streamlit after editing `.env`.
+The default address is `http://localhost:8501`. Set `VTS_RETRIEVAL=lexical` in `.env` to use local character TF-IDF without an embedding download. The default `auto` path attempts CPU embeddings, then falls back to lexical retrieval on model load errors. Set `VTS_HF_CACHE_DIR` to a writable directory when needed. Restart Streamlit after changes.
 
 For a first direct-analysis example, select **AIS 轨迹分析 → 轨迹地图可视化** and vessel `18330`. The repository's [demo checklist](docs/demo_checklist.md) contains further scenarios; its checkboxes are procedures, not evidence that the current checkout passed them.
 
 ## RAG and analysis details
 
-The knowledge base uses `sentence-transformers` on CPU and an in-memory vector index. The sidebar action **注入 AIS 数据到知识库** writes vessel summaries to `data/ais_knowledge/` and rebuilds the index. These are generated snapshots; live AIS is not connected.
+The app looks up vessel IDs in summaries computed from the loaded CSVs. Only the other documents go through CPU embeddings or local TF-IDF. **导出船只摘要** saves optional copies under `data/ais_knowledge/`. Old vessel files cannot override the loaded data. This demo does not receive live AIS.
 
-RAG merges exact vessel-ID matches with vector results. With nonempty results, maritime keywords, a known vessel ID, or the similarity threshold can select the RAG path. Otherwise, the LLM answer is labeled as general knowledge. Without a key, the RAG engine returns retrieved passages when relevant results are found.
+Explicit vessel IDs select the matching local summaries in question order. Missing IDs or a top-k limit that excludes a requested vessel result in an insufficient-evidence notice. Concept questions use the local index. General model answers are labelled separately.
 
 | Analysis | Approach | Source |
 |---|---|---|
@@ -135,11 +137,11 @@ RAG merges exact vessel-ID matches with vector results. With nonempty results, m
 
 The bundled 100 CSV files contain vessel IDs `18330–18429` and **131,907 records**, spanning **2016-11-01 to 2020-11-01**. These counts were calculated from the files at revision `92312c4`.
 
-The loader normalizes vessel ID, latitude, longitude, speed over ground, course over ground and timestamp columns. If the dataset changes, refresh its summary with `python -m src.scan_dataset`.
+The loader builds metadata from current CSV rows. It accepts UTF-8 and GBK, normalizes names and explicit time offsets to UTC, and preserves naive wall times. It reports discarded rows with invalid times, positions, vessel IDs, speeds or courses. Month filters cover actual samples in the half-open interval from month start to the next month. Stop ratios count samples. Course averages are circular and can be undefined. After changing the CSVs, use **重新加载 CSV 和知识库**. Older messages stay visible and are excluded from new prompts. Export the summaries only if you also need updated text files. Run `python -m src.scan_dataset` to update the optional metadata snapshot.
 
 ## Tests
 
-[Six automated regression cases](docs/testing.md) cover RAG navigation and no-key answers, monthly-report and geofence entry points, real monthly calculations and Markdown / Word / PDF outputs, and the no-key Agent message. They use bundled AIS data and real exporters with deterministic retrieval in place of the embedding model.
+[Offline regression tests](docs/testing.md) compare real monthly counts with independent CSV parsing and exercise all tool schemas, Streamlit navigation, report exports, retrieval and model failure handling.
 
 ```text
 python -m pip install -r requirements-test.txt

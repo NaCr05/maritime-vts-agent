@@ -4,202 +4,12 @@ os.environ["TRANSFORMERS_VERBOSITY"] = "error"
 os.environ["HF_HUB_DISABLE_PROGRESS_BARS"] = "1"
 os.environ["HF_HUB_DISABLE_TELEMETRY"] = "1"
 
-import sys as _sys
-import types as _types
-import importlib as _importlib
-
-class _NoOpTqdm:
-    def __init__(self, iterable=None, *a, **kw):
-        self.iterable = iterable
-        self.total = kw.get("total")
-        self.n = 0
-    def __enter__(self): return self
-    def __exit__(self, *a): pass
-    def update(self, *a): pass
-    def set_description(self, *a, **kw): pass
-    def set_postfix(self, *a, **kw): pass
-    def write(self, *a, **kw): pass
-    def close(self): pass
-    def __iter__(self):
-        if self.iterable is None:
-            return iter(())
-        return iter(self.iterable)
-    def __len__(self):
-        if self.iterable is not None:
-            try:
-                return len(self.iterable)
-            except TypeError:
-                pass
-        return int(self.total or 0)
-    @staticmethod
-    def set_lock(*a): pass
-    @staticmethod
-    def get_lock(): return None
-    @staticmethod
-    def reset_lock(): pass
-
-class _FakeSpec:
-    def __init__(self, name):
-        self.name = name
-        self.origin = None
-        self.submodule_search_locations = []
-        self.parent = name.rsplit('.', 1)[0] if '.' in name else ''
-
-class _FakeLoader:
-    @staticmethod
-    def find_spec(fullname, path=None, target=None):
-        if fullname in __import__('sys').modules:
-            return __import__('importlib').util.find_spec(fullname)
-        return None
-    def create_module(self, spec): return None
-    def exec_module(self, module): pass
-    @staticmethod
-    def find_module(fullname, path=None):
-        if fullname in __import__('sys').modules:
-            return _FakeLoader()
-        return None
-
-class _AutoModule(_types.ModuleType):
-    def __init__(self, name):
-        super().__init__(name)
-        self.__path__ = []
-    def __getattr__(self, attr):
-        if attr.startswith('_'):
-            raise AttributeError(attr)
-        child_name = f"{self.__name__}.{attr}"
-        child = type(self)(child_name)
-        __import__('sys').modules[child_name] = child
-        setattr(self, attr, child)
-        return child
-    def load_module(self, fullname):
-        return __import__('sys').modules.get(fullname)
-
-_fake_tqdm = _AutoModule("tqdm")
-_fake_tqdm.tqdm = _NoOpTqdm
-_fake_tqdm.auto = _fake_tqdm
-_fake_tqdm.std = _fake_tqdm
-_fake_tqdm.trange = lambda *a, **kw: _NoOpTqdm(range(*a), **kw)
-_fake_tqdm.set_lock = staticmethod(lambda *a: None)
-_fake_tqdm.get_lock = staticmethod(lambda: None)
-_fake_tqdm.reset_lock = staticmethod(lambda *a: None)
-_fake_tqdm.__path__ = []
-_fake_tqdm.__file__ = "<fake_tqdm>"
-_fake_tqdm.__package__ = "tqdm"
-_fake_tqdm.__spec__ = _FakeSpec("tqdm")
-_fake_tqdm.__loader__ = _FakeLoader()
-
-_contrib = _AutoModule("tqdm.contrib")
-_contrib.__path__ = []
-_contrib.__file__ = "<fake_tqdm.contrib>"
-_contrib.__package__ = "tqdm.contrib"
-_contrib.__spec__ = _FakeSpec("tqdm.contrib")
-_contrib.__loader__ = _FakeLoader()
-
-_contrib_concurrent = _AutoModule("tqdm.contrib.concurrent")
-_contrib_concurrent.__path__ = []
-_contrib_concurrent.__file__ = "<fake_tqdm.contrib.concurrent>"
-_contrib_concurrent.__package__ = "tqdm.contrib.concurrent"
-_contrib_concurrent.__spec__ = _FakeSpec("tqdm.contrib.concurrent")
-_contrib_concurrent.__loader__ = _FakeLoader()
-_contrib_concurrent.thread_map = lambda fn, *iterables, **kw: list(map(fn, *iterables))
-setattr(_contrib, "concurrent", _contrib_concurrent)
-
-_contrib_logging = _AutoModule("tqdm.contrib.logging")
-_contrib_logging.__path__ = []
-_contrib_logging.__file__ = "<fake_tqdm.contrib.logging>"
-_contrib_logging.__package__ = "tqdm.contrib.logging"
-_contrib_logging.__spec__ = _FakeSpec("tqdm.contrib.logging")
-_contrib_logging.__loader__ = _FakeLoader()
-setattr(_contrib, "logging", _contrib_logging)
-
-_autonotebook = _AutoModule("tqdm.autonotebook")
-_autonotebook.__path__ = []
-_autonotebook.__file__ = "<fake_tqdm.autonotebook>"
-_autonotebook.__package__ = "tqdm.autonotebook"
-_autonotebook.__spec__ = _FakeSpec("tqdm.autonotebook")
-_autonotebook.__loader__ = _FakeLoader()
-_autonotebook.tqdm = _NoOpTqdm
-_autonotebook.trange = lambda *a, **kw: _NoOpTqdm(range(*a), **kw)
-setattr(_fake_tqdm, "autonotebook", _autonotebook)
-
-_sys.modules["tqdm"] = _fake_tqdm
-_sys.modules["tqdm.auto"] = _fake_tqdm
-_sys.modules["tqdm.std"] = _fake_tqdm
-_sys.modules["tqdm.contrib"] = _contrib
-_sys.modules["tqdm.contrib.concurrent"] = _contrib_concurrent
-_sys.modules["tqdm.contrib.logging"] = _contrib_logging
-_sys.modules["tqdm.autonotebook"] = _autonotebook
-
-del _sys, _types, _importlib
-del _NoOpTqdm, _FakeSpec, _FakeLoader  # keep _AutoModule for __getattr__ references
-del _fake_tqdm, _contrib, _contrib_concurrent, _contrib_logging, _autonotebook
-
-import sys
-
-# 替换 sys.stderr 的 write/flush 方法，防止 tqdm 在 Windows 中文路径下崩溃
-# OSError: [Errno 22] 源于 Streamlit 把 stderr 重定向到含中文路径的文件句柄
-_real_stderr = sys.stderr
-_safe_guard = False  # 防止递归
-
-def _safe_stderr_write(s):
-    global _safe_guard
-    if _safe_guard:
-        return
-    try:
-        _safe_guard = True
-        _real_stderr.write(s)
-    except (OSError, ValueError, TypeError):
-        pass
-    finally:
-        _safe_guard = False
-
-def _safe_stderr_flush():
-    global _safe_guard
-    if _safe_guard:
-        return
-    try:
-        _safe_guard = True
-        _real_stderr.flush()
-    except (OSError, ValueError):
-        pass
-    finally:
-        _safe_guard = False
-
-sys.stderr.write = _safe_stderr_write
-sys.stderr.flush = _safe_stderr_flush
-
 import streamlit as st
 import pandas as pd
 import numpy as np
 import pydeck as pdk
 import traceback
 import weakref
-
-# 在 Streamlit 完全加载后，patch tqdm 以防止 fp_write 崩溃
-try:
-    import tqdm
-    _orig_tqdm_display = tqdm.tqdm.display
-    def _safe_tqdm_display(self, *a, **kw):
-        try:
-            return _orig_tqdm_display(self, *a, **kw)
-        except Exception:
-            pass
-    tqdm.tqdm.display = _safe_tqdm_display
-    # 也 patch auto 包装器
-    if hasattr(tqdm, 'auto'):
-        tqdm.auto.tqdm.display = _safe_tqdm_display
-except Exception:
-    pass
-
-# 调试日志函数（用于追踪卡住的位置）
-_debug_file = os.path.join(os.path.dirname(__file__), ".debug_main.log")
-def _log(msg):
-    try:
-        with open(_debug_file, "a", encoding="utf-8") as f:
-            f.write(msg + "\n")
-    except Exception:
-        pass
-
 
 def _prepare_layer_data(layer):
     """将 layer.data 中的 DataFrame 转换为纯 list[dict]，兼容 pandas 3.x。"""
@@ -223,60 +33,11 @@ def _safe_deck(*args, **kwargs):
     return deck
 
 
-try:
-    from src.config import DATA_DIR, EMBEDDING_MODEL, AIS_KNOWLEDGE_DIR, RESTRICTED_ZONES
-    _config_load_ok = True
-except ImportError as e:
-    # fallback：兼容旧版 config.py（无 AIS_KNOWLEDGE_DIR 时使用内联路径）
-    import os
-    from src.config import DATA_DIR, EMBEDDING_MODEL
-    AIS_KNOWLEDGE_DIR = DATA_DIR / "ais_knowledge"
-    _config_load_ok = False
-    # RESTRICTED_ZONES fallback：内联定义预定义区域
-    RESTRICTED_ZONES = [
-        {
-            "name": "长江口核心区",
-            "type": "rect",
-            "lat_min": 30.80,
-            "lat_max": 31.20,
-            "lon_min": 121.80,
-            "lon_max": 122.20,
-            "description": "长江入海口核心管控水域",
-        },
-        {
-            "name": "舟山港口",
-            "type": "rect",
-            "lat_min": 29.80,
-            "lat_max": 30.30,
-            "lon_min": 121.60,
-            "lon_max": 122.30,
-            "description": "浙江舟山群岛主要港口水域",
-        },
-        {
-            "name": "军事演习区 A",
-            "type": "circle",
-            "lat": 30.50,
-            "lon": 122.50,
-            "radius_nm": 10.0,
-            "description": "军事演习禁航区域（示例）",
-        },
-        {
-            "name": "嵊泗渔场保护区",
-            "type": "circle",
-            "lat": 30.80,
-            "lon": 122.30,
-            "radius_nm": 8.0,
-            "description": "重要渔业资源保护区（示例）",
-        },
-    ]
-    import warnings
-    warnings.warn(f"[config] RESTRICTED_ZONES fallback used (config import failed: {e})")
+from src.config import DATA_DIR, EMBEDDING_MODEL, AIS_KNOWLEDGE_DIR, RESTRICTED_ZONES
 from src.geo_fence import check_all_zones, get_violation_trajectory_segments, summarize_violations
 from src.document_loader import build_chunks
-import importlib as _runtime_importlib
-import src.rag_engine as _rag_engine_module
-_rag_engine_module = _runtime_importlib.reload(_rag_engine_module)
-RAGEngine = _rag_engine_module.RAGEngine
+from src.rag_engine import RAGEngine
+from src.vector_store import SimpleVectorStore
 from src.risk_tools import judge_vessel_risk
 from src.ais_loader import AISLoader
 from src.ais_query import AISQuery
@@ -299,134 +60,22 @@ st.set_page_config(
 )
 
 
-def _fallback_load_ais_chunks(extra_dirs):
-    """不依赖 document_loader 任何版本，直接读 AIS .txt。
-    兼容 Streamlit 进程缓存了旧版 document_loader（无 prefix / extra_dirs）的场景。
-    """
-    import re
-    chunks = []
-    for extra_path, prefix in extra_dirs:
-        if not extra_path.exists() or not extra_path.is_dir():
-            continue
-        for f in sorted(extra_path.glob("*.txt")):
-            try:
-                text = f.read_text(encoding="utf-8").strip()
-            except Exception:
-                continue
-            if not text:
-                continue
-            doc_name = f"{prefix}{f.name}" if prefix else f.name
-            source_type = (
-                "ais_knowledge" if doc_name.startswith("ais_knowledge/")
-                else "maritime_doc"
-            )
-            # 复用 document_loader.split_text 的字符切分策略（chunk_size=450, overlap=80）
-            start = 0
-            idx = 0
-            while start < len(text):
-                end = start + 450
-                chunk_text = text[start:end].strip()
-                if chunk_text:
-                    chunks.append(
-                        _make_chunk(
-                            doc_name=doc_name,
-                            chunk_id=idx,
-                            text=chunk_text,
-                            source_type=source_type,
-                        )
-                    )
-                    idx += 1
-                start = end - 80
-                if start < 0:
-                    start = 0
-                if start >= len(text):
-                    break
-    return chunks
-
-
-def _make_chunk(doc_name, chunk_id, text, source_type):
-    """构造 DocumentChunk，兼容任何版本（带 / 不带 source_type 字段）。"""
-    try:
-        from src.document_loader import DocumentChunk
-        try:
-            return DocumentChunk(
-                doc_name=doc_name,
-                chunk_id=chunk_id,
-                text=text,
-                source_type=source_type,
-            )
-        except TypeError:
-            return DocumentChunk(doc_name=doc_name, chunk_id=chunk_id, text=text)
-    except Exception:
-        # 极端 fallback：用 dataclass 的最小子集，足够给 vector_store 用
-        class _MiniChunk:
-            pass
-        c = _MiniChunk()
-        c.doc_name = doc_name
-        c.chunk_id = chunk_id
-        c.text = text
-        c.source_type = source_type
-        return c
-
-
 @st.cache_resource(show_spinner=False)
 def load_vector_store():
-    _log(">>> LVS step 1: import SimpleVectorStore")
-    import src.vector_store as _vector_store_module
-    _vector_store_module = _runtime_importlib.reload(_vector_store_module)
-    _SVS = _vector_store_module.SimpleVectorStore
-    _log(">>> LVS step 2: SimpleVectorStore imported OK")
-
-    extra_dirs = []
-    if AIS_KNOWLEDGE_DIR.exists() and AIS_KNOWLEDGE_DIR.is_dir():
-        extra_dirs.append((AIS_KNOWLEDGE_DIR, "ais_knowledge/"))
-
-    # 优先用 build_chunks（任何签名都试）
-    chunks = None
-    for call in (
-        lambda: build_chunks(DATA_DIR, extra_dirs=extra_dirs if extra_dirs else None),
-        lambda: build_chunks(DATA_DIR),
-    ):
+    _, query = load_ais()
+    chunks = build_chunks(DATA_DIR, extra_dirs=[(AIS_KNOWLEDGE_DIR, "ais_knowledge/")],
+                          vessel_summaries=query.current_summaries())
+    if os.getenv("VTS_RETRIEVAL", "auto").strip().lower() != "lexical":
         try:
-            chunks = call()
-            break
-        except TypeError:
-            continue
-
-    if chunks is None:
-        # 终极 fallback：手动读主目录
-        chunks = []
-        if DATA_DIR.exists():
-            for f in DATA_DIR.glob("*.txt"):
-                try:
-                    text = f.read_text(encoding="utf-8").strip()
-                except Exception:
-                    continue
-                if not text:
-                    continue
-                chunks.append(
-                    _make_chunk(
-                        doc_name=f.name,
-                        chunk_id=0,
-                        text=text,
-                        source_type="maritime_doc",
-                    )
-                )
-
-    # 仅在旧版 build_chunks 不支持 extra_dirs 时补读 AIS 文件，避免重复加载。
-    has_ais_chunks = any(
-        getattr(chunk, "doc_name", "").startswith("ais_knowledge/")
-        for chunk in chunks
-    )
-    if extra_dirs and not has_ais_chunks:
-        chunks.extend(_fallback_load_ais_chunks(extra_dirs))
-
-    _log(f">>> LVS step 5: about to instantiate SimpleVectorStore(model={EMBEDDING_MODEL})")
-    vector_store = _SVS(model_name=EMBEDDING_MODEL)
-    _log(">>> LVS step 6: SimpleVectorStore instantiated, building chunks")
-    vector_store.build(chunks)
-    _log(f">>> LVS step 7: build done, {len(vector_store.chunks)} chunks")
-    return vector_store
+            store = SimpleVectorStore(EMBEDDING_MODEL)
+            store.build(chunks)
+            return store
+        except (ImportError, OSError, RuntimeError, ValueError):
+            # Direct AIS analysis must remain available without a model download.
+            pass
+    store = SimpleVectorStore(EMBEDDING_MODEL, lexical=True)
+    store.build(chunks)
+    return store
 
 
 @st.cache_resource(show_spinner=False)
@@ -448,6 +97,10 @@ def render_sources(sources, retrieval_mode="rag", max_preview_chars=200):
     # 路径标签
     if retrieval_mode == "rag":
         st.success("✅ 知识库检索路径 — 已找到相关片段", icon="📚")
+    elif retrieval_mode == "error":
+        st.warning("模型请求没有完成。")
+    elif retrieval_mode == "insufficient":
+        st.info("本地证据不足，未生成模型回答。")
     else:
         st.info("🌐 大模型通用知识路径 — 知识库未找到相关内容，已由 AI 自主回答", icon="🤖")
 
@@ -473,7 +126,7 @@ def render_sources(sources, retrieval_mode="rag", max_preview_chars=200):
                 )
                 text = source["text"]
                 if len(text) > max_preview_chars:
-                    st.text(text[:max_preview_chars] + " ...[已截断，完整内容见知识库文件]")
+                    st.text(text[:max_preview_chars] + " ...[已截断，此处仅显示预览]")
                 else:
                     st.text(text)
                 st.divider()
@@ -484,26 +137,14 @@ def vessel_stat_card(label: str, value, unit: str = ""):
 
 
 def _calc_monthly_vessel_rows(month_df: pd.DataFrame, ais_query: AISQuery) -> pd.DataFrame:
-    rows = []
-    if month_df is None or len(month_df) == 0:
+    if month_df is None or month_df.empty:
         return pd.DataFrame()
-
-    for vid, vdf in month_df.groupby("vessel_id"):
-        vdf = vdf.sort_values("time")
-        duration_h = (vdf["time"].max() - vdf["time"].min()).total_seconds() / 3600
-        rows.append({
-            "船 ID": int(vid),
-            "轨迹点数": int(len(vdf)),
-            "开始时间": pd.Timestamp(vdf["time"].min()).strftime("%Y-%m-%d %H:%M"),
-            "结束时间": pd.Timestamp(vdf["time"].max()).strftime("%Y-%m-%d %H:%M"),
-            "活跃时长(h)": round(duration_h, 1),
-            "估算航程(nm)": round(ais_query._calc_total_distance(vdf), 1),
-            "平均航速(kn)": round(float(vdf["sog"].mean()), 1),
-            "最高航速(kn)": round(float(vdf["sog"].max()), 1),
-            "停泊率(%)": round(float((vdf["sog"] < 0.5).sum() / len(vdf) * 100), 1),
-        })
-
-    return pd.DataFrame(rows)
+    return pd.DataFrame(ais_query.vessel_rows(month_df)).rename(columns={
+        "vessel_id": "船 ID", "n_points": "轨迹点数", "time_start": "开始时间",
+        "time_end": "结束时间", "duration_hours": "活跃时长(h)",
+        "total_distance_nm": "估算航程(nm)", "sog_mean": "平均航速(kn)",
+        "sog_max": "最高航速(kn)", "stopped_ratio_pct": "停泊率(%)",
+    })
 
 
 def _markdown_table(df: pd.DataFrame, columns: list[str], max_rows: int = 10) -> str:
@@ -659,7 +300,6 @@ def _cached_report_pdf_bytes(report_text: str) -> bytes:
 
 
 def main():
-    _log(">>> main() called")
 
     st.markdown(
         """
@@ -678,54 +318,54 @@ def main():
         unsafe_allow_html=True,
     )
 
-    _log(">>> main() step 1: markdown done")
     st.title("⚓ Maritime VTS Knowledge Agent")
     st.caption("简化版 VTS 海事知识库问答与 AIS 轨迹分析智能体 Demo")
 
-    _log(">>> main() step 2: title done")
-    _log(">>> main() step 3: sidebar done, loading AIS")
     st.sidebar.header("系统设置")
     top_k = st.sidebar.slider(
         "RAG 检索片段数量 top_k",
         min_value=1, max_value=8, value=4
     )
 
-    if st.sidebar.button("重建知识库索引"):
+    if st.sidebar.button("重新加载 CSV 和知识库", help="保留历史对话，新问题只使用本次加载后的对话作为上下文。"):
+        st.session_state.history_start = len(st.session_state.get("messages", []))
+        load_ais.clear()
         load_vector_store.clear()
+        for key in ("monthly_report_payload", "anchor_clusters", "anchor_cluster_points",
+                    "voyage_segments", "fence_violations", "fence_violation_segments",
+                    "last_ais_knowledge_result"):
+            st.session_state.pop(key, None)
         st.rerun()
 
-    _log(">>> main() step 4: loading AIS")
     # 加载 AIS 数据（必须在知识库之前，因为 RAGEngine 需要 vessel_ids）
     try:
         ais_loader, ais_query = load_ais()
-        _log(f">>> main() step 5: AIS loaded, {len(ais_loader.registry)} ships")
         registry = ais_loader.registry
         st.sidebar.success(f"AIS 数据加载成功，共 {len(registry)} 艘船，"
                            f"{len(ais_query.df):,} 个轨迹点。")
+        if ais_loader.rejected_rows:
+            st.sidebar.warning(f"已过滤 {sum(ais_loader.rejected_rows.values())} 条无效记录。")
         ais_agent = AISAgent(ais_query, ais_loader)
         st.session_state.ais_data = ais_query.df
-    except Exception as e:
-        _log(f">>> AIS ERROR: {e}")
-        st.error(f"AIS 数据加载失败：{e}")
-        with st.expander("完整错误栈（用于调试）", expanded=False):
-            st.code(traceback.format_exc(), language="python")
+    except ValueError as exc:
+        st.error(f"AIS 数据加载失败，请检查 CSV。{exc}")
+        st.stop()
+    except OSError:
+        st.error("无法读取 AIS 数据文件，请检查文件权限。")
         st.stop()
 
-    _log(">>> main() step 6: loading vector store")
     # 加载知识库
     try:
         vector_store = load_vector_store()
-        _log(f">>> main() step 7: vector store loaded, {len(vector_store.chunks)} chunks")
         rag_engine = RAGEngine(vector_store)
         st.sidebar.success(f"知识库加载成功，共 {len(vector_store.chunks)} 个文本片段。")
-    except Exception as e:
-        _log(f">>> vector_store ERROR: {e}")
-        st.error(f"知识库加载失败：{e}")
-        with st.expander("完整错误栈（用于调试）", expanded=False):
-            st.code(traceback.format_exc(), language="python")
-        st.stop()
+        if vector_store.lexical:
+            st.sidebar.info("当前使用本地 TF-IDF 文本检索，无需下载嵌入模型。")
+    except Exception:
+        st.sidebar.warning("知识库加载失败，仍可使用 AIS 轨迹分析。")
+        vector_store = SimpleVectorStore(EMBEDDING_MODEL, lexical=True)
+        rag_engine = RAGEngine(vector_store)
 
-    _log(">>> main() step 8: about to create tabs")
     # LLM 状态展示（必须在 rag_engine 实例化之后）
     llm_info = rag_engine.get_llm_info()
     with st.sidebar.expander("🤖 LLM 状态", expanded=False):
@@ -744,17 +384,20 @@ def main():
     if st.session_state["last_ais_knowledge_result"]:
         r = st.session_state["last_ais_knowledge_result"]
         st.sidebar.success(
-            f"✅ 已注入 {r['n_vessels']} 条船只摘要"
+            f"✅ 已导出 {r['n_vessels']} 条船只摘要"
             + (f" + {r['n_anomaly_files']} 份异常汇总" if r.get("n_anomaly_files") else ""),
             icon="📥",
         )
-        st.sidebar.caption(f"知识库目录：`{r['output_dir']}`")
-    if st.sidebar.button("📥 注入 AIS 数据到知识库", help="将每艘船的航行摘要写入知识库，并重建向量索引。"):
-        with st.spinner("正在导出 AIS 知识文本..."):
-            result = export_all_ais_knowledge(ais_query)
-        st.session_state["last_ais_knowledge_result"] = result
-        load_vector_store.clear()
-        st.rerun()
+    if st.sidebar.button("📥 导出船只摘要", help="将当前 CSV 的船只摘要保存到 data/ais_knowledge/。查询直接使用内存中的摘要。"):
+        st.session_state["last_ais_knowledge_result"] = None
+        try:
+            with st.spinner("正在导出 AIS 知识文本..."):
+                result = export_all_ais_knowledge(ais_query)
+        except (OSError, ValueError):
+            st.sidebar.error("导出未完成，请检查数据和目录权限。")
+        else:
+            st.session_state["last_ais_knowledge_result"] = result
+            st.rerun()
 
     main_tabs = [
         "海事知识库问答",
@@ -954,7 +597,7 @@ def main():
                             height=520,
                             tooltip=tooltip,
                         )
-                        st.pydeck_chart(deck, use_container_width=True)
+                        st.pydeck_chart(deck, width="stretch")
 
                         legend_cols = st.columns(min(len(vessel_ids), 5))
                         for i, vid in enumerate(vessel_ids):
@@ -984,72 +627,38 @@ def main():
 
                 with col_select:
                     st.markdown("**船只选择**")
+                    selected_month = st.selectbox(
+                        "月份筛选（可选）", ["全部月份", *ais_loader.months], key="replay_month"
+                    )
+                    month = None if selected_month == "全部月份" else selected_month
+                    records = registry if month is None else ais_loader.get_vessels_by_month(
+                        *map(int, month.split("-"))
+                    )
+                    ranges = {
+                        "全部": (0, 101),
+                        "持续航行 (<5%)": (0, 5),
+                        "正常作业 (5~30%)": (5, 30),
+                        "定点作业 (30~50%)": (30, 50),
+                        "锚泊待命 (≥50%)": (50, 101),
+                    }
+                    low, high = ranges[st.selectbox(
+                        "停泊率筛选", list(ranges), key="replay_stop_ratio"
+                    )]
                     vessel_options = {
                         f"{m['vessel_id']} | {m['n_points']}点 | "
                         f"{m['time_start'][:10]}~{m['time_end'][:10]} | "
                         f"停泊率{m['stopped_ratio']}%": m["vessel_id"]
-                        for m in registry
+                        for m in records if low <= m["stopped_ratio"] < high
                     }
-                    selected_label = st.selectbox("选择渔船", options=list(vessel_options.keys()))
-                    selected_id = vessel_options[selected_label]
-
-                    st.markdown("**快速筛选**")
-                    stop_filter = st.selectbox(
-                        "停泊率筛选",
-                        ["全部", "持续航行 (<5%)", "正常作业 (5~30%)",
-                         "定点作业 (30~50%)", "锚泊待命 (>50%)"]
-                    )
-
-                    if stop_filter != "全部":
-                        def match_ratio(m, f):
-                            r = m["stopped_ratio"]
-                            if f == "持续航行 (<5%)": return r < 5
-                            if f == "正常作业 (5~30%)": return 5 <= r < 30
-                            if f == "定点作业 (30~50%)": return 30 <= r < 50
-                            if f == "锚泊待命 (>50%)": return r >= 50
-                            return True
-                        filtered = [m for m in registry if match_ratio(m, stop_filter)]
-                        filtered_opts = {
-                            f"{m['vessel_id']} | {m['n_points']}点 | "
-                            f"{m['time_start'][:10]} | 停泊率{m['stopped_ratio']}%": m["vessel_id"]
-                            for m in filtered
-                        }
-                        if filtered_opts:
-                            selected_label = st.selectbox(
-                                "筛选结果", options=list(filtered_opts.keys())
-                            )
-                            selected_id = filtered_opts[selected_label]
-
-                    # 年月筛选
-                    months = sorted(set(
-                        m["time_start"][:7] for m in registry
-                    ))
-                    selected_month = st.selectbox(
-                        "月份筛选（可选）",
-                        ["全部月份"] + months
-                    )
-
-                    if selected_month != "全部月份":
-                        month_vessels = ais_query.get_vessels_by_month(
-                            int(selected_month[:4]),
-                            int(selected_month[5:7])
-                        )
-                        mv_opts = {
-                            f"{m['vessel_id']} | {m['n_points']}点 | "
-                            f"{m['time_start'][:10]} | 停泊率{m['stopped_ratio']}%": m["vessel_id"]
-                            for m in month_vessels
-                        }
-                        if mv_opts:
-                            selected_label = st.selectbox(
-                                f"{selected_month} 活跃船只", options=list(mv_opts.keys())
-                            )
-                            selected_id = mv_opts[selected_label]
-                        else:
-                            st.info(f"{selected_month} 无活跃船只。")
-                            selected_id = None
+                    selected_id = None
+                    if vessel_options:
+                        label = st.selectbox("选择渔船", list(vessel_options))
+                        selected_id = vessel_options[label]
+                    else:
+                        st.info("当前月份和停泊率筛选条件下没有匹配的船只。")
 
                 if selected_id is not None:
-                    summary = ais_query.vessel_summary(selected_id)
+                    summary = ais_query.vessel_summary(selected_id, month=month)
 
                     with col_view:
                         st.markdown(f"### 渔船 {selected_id} 统计摘要")
@@ -1079,7 +688,7 @@ def main():
                         with c3:
                             st.metric("中速 (3~6kn)", int(sb.get("中速 (3-6kn)", 0)))
                         with c4:
-                            st.metric("高速 (>6kn)", int(sb.get("高速 (>6kn)", 0)))
+                            st.metric("高速 (≥6kn)", int(sb.get("高速 (≥6kn)", 0)))
 
                         st.markdown(f"**轨迹坐标**（{len(summary['lat_range'])} 条范围）")
                         st.write(
@@ -1094,7 +703,7 @@ def main():
                                  f"{summary['time_end'][:19]}")
 
                         # 获取轨迹数据用于时间轴回放和轨迹预览
-                        traj = ais_query.get_trajectory(selected_id)
+                        traj = ais_query.get_trajectory(selected_id, month=month)
                         if len(traj) > 0:
                             traj = traj.sort_values("time").reset_index(drop=True)
                             st.markdown("**时间轴轨迹回放**")
@@ -1109,7 +718,7 @@ def main():
                                     max_value=len(traj) - 1,
                                     value=default_idx,
                                     step=1,
-                                    key=f"replay_idx_{selected_id}",
+                                    key=f"replay_idx_{selected_id}_{month}",
                                     format="%d",
                                     help="滑块位置对应轨迹点序号，地图显示从起点到该时间点的已走轨迹。",
                                 )
@@ -1198,7 +807,7 @@ def main():
                                     "style": {"color": "white", "font-size": "12px"},
                                 },
                             )
-                            st.pydeck_chart(replay_deck, use_container_width=True)
+                            st.pydeck_chart(replay_deck, width="stretch")
 
                             st.markdown("**轨迹预览（前10条）**")
                             display_df = traj[["time", "lat", "lon", "sog", "cog"]].head(10).copy()
@@ -1208,7 +817,7 @@ def main():
                                     "time": "时间", "lat": "纬度", "lon": "经度",
                                     "sog": "航速(kn)", "cog": "航向(°)"
                                 }),
-                                use_container_width=True,
+                                width="stretch",
                                 hide_index=True,
                             )
 
@@ -1257,6 +866,11 @@ def main():
                     )
 
                 selected_voyage_ids = [vessel_label_map[l] for l in selected_voyage_labels]
+                voyage_inputs = (tuple(selected_voyage_ids), voyage_stop_threshold,
+                                 voyage_min_stop_hours, voyage_min_trip_hours)
+                if st.session_state.get("voyage_inputs") != voyage_inputs:
+                    st.session_state.voyage_segments = None
+                    st.session_state.voyage_inputs = voyage_inputs
                 if st.button("🧭 执行航次识别", type="primary", key="run_voyage_segmentation"):
                     if not selected_voyage_ids:
                         st.warning("请至少选择一艘船。")
@@ -1304,7 +918,7 @@ def main():
                             "end_lat": "终点纬度",
                             "end_lon": "终点经度",
                         })
-                        st.dataframe(display_voyages, use_container_width=True, hide_index=True)
+                        st.dataframe(display_voyages, width="stretch", hide_index=True)
 
                         st.download_button(
                             "下载航次识别 CSV",
@@ -1379,7 +993,7 @@ def main():
                                 height=480,
                                 tooltip={"html": "<b>{label}</b>"},
                             )
-                            st.pydeck_chart(voyage_deck, use_container_width=True)
+                            st.pydeck_chart(voyage_deck, width="stretch")
 
             # ---- 多船 ----
             if active_ais_tab == "多船联合分析":
@@ -1418,7 +1032,7 @@ def main():
                                 "估算航程(nm)": s["total_distance_nm"],
                             })
                         comp_df = pd.DataFrame(rows)
-                        st.dataframe(comp_df, use_container_width=True, hide_index=True)
+                        st.dataframe(comp_df, width="stretch", hide_index=True)
 
                     with col_right:
                         st.markdown("**轨迹热力预览**")
@@ -1564,12 +1178,12 @@ def main():
                             "style": {"color": "white", "font-size": "12px"},
                         },
                     )
-                    st.pydeck_chart(stop_deck, use_container_width=True)
+                    st.pydeck_chart(stop_deck, width="stretch")
 
                     st.markdown("**停泊点最多的船只 Top 5**")
                     top_stop_df = top_stop_vessels.reset_index()
                     top_stop_df.columns = ["船 ID", "停泊点数"]
-                    st.dataframe(top_stop_df, use_container_width=True, hide_index=True)
+                    st.dataframe(top_stop_df, width="stretch", hide_index=True)
 
             # ---- 锚地 / 停留点聚类 ----
             if active_ais_tab == "⚓ 锚地聚类":
@@ -1625,6 +1239,12 @@ def main():
                 else:
                     anchor_df = ais_query.df.copy()
 
+                anchor_inputs = (tuple(selected_anchor_labels), anchor_stop_threshold,
+                                 anchor_eps_nm, anchor_min_samples)
+                if st.session_state.get("anchor_inputs") != anchor_inputs:
+                    st.session_state.anchor_clusters = None
+                    st.session_state.anchor_cluster_points = None
+                    st.session_state.anchor_inputs = anchor_inputs
                 if st.button("🔍 执行锚地聚类", type="primary", key="run_anchor_cluster"):
                     with st.spinner("正在进行 DBSCAN 聚类..."):
                         clusters, clustered_points = detect_anchor_clusters(
@@ -1737,7 +1357,7 @@ def main():
                                 "style": {"color": "white", "font-size": "12px"},
                             },
                         )
-                        st.pydeck_chart(anchor_deck, use_container_width=True)
+                        st.pydeck_chart(anchor_deck, width="stretch")
 
                         display_clusters = clusters.rename(columns={
                             "cluster_id": "簇 ID",
@@ -1751,7 +1371,7 @@ def main():
                             "avg_sog": "平均航速(kn)",
                             "radius_nm": "簇半径(nm)",
                         })
-                        st.dataframe(display_clusters, use_container_width=True, hide_index=True)
+                        st.dataframe(display_clusters, width="stretch", hide_index=True)
 
                         csv = display_clusters.to_csv(index=False).encode("utf-8-sig")
                         st.download_button(
@@ -1769,25 +1389,9 @@ def main():
             if active_ais_tab == "🏆 航行排行榜":
                 st.markdown("**100 艘船航行指标排行榜**")
 
-                rank_rows = []
-                for meta in registry:
-                    vid = meta["vessel_id"]
-                    s = ais_query.vessel_summary(vid)
-                    if not s:
-                        continue
-                    rank_rows.append({
-                        "船 ID": vid,
-                        "估算航程(nm)": s["total_distance_nm"],
-                        "航行时长(h)": s["duration_hours"],
-                        "平均航速(kn)": s["sog_mean"],
-                        "最高航速(kn)": s["sog_max"],
-                        "停泊率(%)": s["stopped_ratio_pct"],
-                        "数据点数": s["n_points"],
-                        "开始时间": s["time_start"][:19],
-                        "结束时间": s["time_end"][:19],
-                    })
-
-                rank_df = pd.DataFrame(rank_rows)
+                rank_df = _calc_monthly_vessel_rows(ais_query.df, ais_query).rename(columns={
+                    "活跃时长(h)": "航行时长(h)", "轨迹点数": "数据点数",
+                })
                 if len(rank_df) == 0:
                     st.warning("暂无可排行的船只数据。")
                 else:
@@ -1799,7 +1403,7 @@ def main():
                             key="ranking_sort_by",
                         )
                     with col_rank_2:
-                        top_n = st.slider(
+                        top_n = len(rank_df) if len(rank_df) <= 5 else st.slider(
                             "显示 Top N",
                             min_value=5,
                             max_value=min(100, len(rank_df)),
@@ -1809,7 +1413,7 @@ def main():
                         )
 
                     sorted_rank_df = (
-                        rank_df.sort_values(sort_by, ascending=False)
+                        rank_df.sort_values(sort_by, ascending=False, kind="stable")
                         .head(top_n)
                         .reset_index(drop=True)
                     )
@@ -1826,7 +1430,7 @@ def main():
                     with rank_stat_cols[3]:
                         st.metric("平均航程", f"{rank_df['估算航程(nm)'].mean():.1f} nm")
 
-                    st.dataframe(sorted_rank_df, use_container_width=True, hide_index=True)
+                    st.dataframe(sorted_rank_df, width="stretch", hide_index=True)
 
                     chart_df = sorted_rank_df[["船 ID", sort_by]].copy()
                     chart_df["船 ID"] = chart_df["船 ID"].astype(str)
@@ -1962,7 +1566,7 @@ def main():
                                         show_df["σ(kn)"] = show_df["σ(kn)"].round(1)
                                         st.dataframe(
                                             show_df,
-                                            use_container_width=True,
+                                            width="stretch",
                                             hide_index=True,
                                         )
 
@@ -2032,7 +1636,7 @@ def main():
                                             },
                                         )
                                         st.pydeck_chart(
-                                            deck_anomaly, use_container_width=True
+                                            deck_anomaly, width="stretch"
                                         )
                             except Exception as e:
                                 st.error(f"检测失败：{e}")
@@ -2075,7 +1679,7 @@ def main():
                 if "pending_nl_question" not in st.session_state:
                     st.session_state.pending_nl_question = None
                 for i, ex in enumerate(nl_examples):
-                    if ex_cols[i % 4].button(ex, key=f"nl_ex_{i}", use_container_width=True):
+                    if ex_cols[i % 4].button(ex, key=f"nl_ex_{i}", width="stretch"):
                         st.session_state.pending_nl_question = ex
 
                 nl_query = st.text_input(
@@ -2303,7 +1907,7 @@ def main():
                 height=550,
                 tooltip={"html": "<b>{label}</b>", "style": {"color": "white"}},
             )
-            st.pydeck_chart(deck, use_container_width=True)
+            st.pydeck_chart(deck, width="stretch")
 
             # ⑤ 颜色图例
             st.markdown("""

@@ -33,7 +33,7 @@ def haversine_nm(lat1: float, lon1: float, lat2: float, lon2: float) -> float:
     dphi = np.radians(lat2 - lat1)
     dlam = np.radians(lon2 - lon1)
     a = np.sin(dphi / 2) ** 2 + np.cos(phi1) * np.cos(phi2) * np.sin(dlam / 2) ** 2
-    return float(2 * np.arcsin(np.sqrt(a)) * R)
+    return float(2 * np.arcsin(np.sqrt(np.clip(a, 0, 1))) * R)
 
 
 def _in_circle(lat: float, lon: float, zone: Dict[str, Any]) -> bool:
@@ -50,19 +50,21 @@ def _extract_violation_segments(
     """从一条轨迹中提取所有进入该区域的片段，返回每个片段的信息。"""
     lat_col = traj["lat"].values
     lon_col = traj["lon"].values
-    time_col = traj["time"].values
     n = len(traj)
 
     if n == 0:
         return []
 
     # 构建"是否在区域内"的布尔数组
-    in_zone = np.array([
-        _in_rect(lat_col[i], lon_col[i], zone)
-        if zone_type == "rect"
-        else _in_circle(lat_col[i], lon_col[i], zone)
-        for i in range(n)
-    ])
+    if zone_type == "rect":
+        in_zone = ((zone["lat_min"] <= lat_col) & (lat_col <= zone["lat_max"])
+                   & (zone["lon_min"] <= lon_col) & (lon_col <= zone["lon_max"]))
+    else:
+        lat = np.radians(lat_col)
+        center = np.radians(zone["lat"])
+        a = (np.sin((lat - center) / 2) ** 2 + np.cos(center) * np.cos(lat)
+             * np.sin(np.radians(lon_col - zone["lon"]) / 2) ** 2)
+        in_zone = 2 * np.arcsin(np.sqrt(np.clip(a, 0, 1))) * (180 * 60 / np.pi) <= zone["radius_nm"]
 
     # 找状态切换点（0→1 = 进入，1→0 = 离开）
     transitions = np.diff(in_zone.astype(int), prepend=0, append=0)
@@ -84,7 +86,8 @@ def _extract_violation_segments(
         segments.append({
             "first_entry": str(first_time),
             "last_exit": str(last_time),
-            "duration_h": round(duration_h, 2),
+            "duration_h": duration_h,
+            "span": (int(s), int(e)),
             "n_points": len(seg_traj),
             "entry_lat": float(seg_traj["lat"].iloc[0]),
             "entry_lon": float(seg_traj["lon"].iloc[0]),
@@ -116,7 +119,7 @@ def check_rectangular_zones(
     rows: List[Dict[str, Any]] = []
 
     for vid, vdf in traj_df.groupby("vessel_id", sort=False):
-        vdf = vdf.sort_values("time")
+        vdf = vdf.sort_values("time", kind="stable")
         for zone in zones:
             segments = _extract_violation_segments(vdf, zone, "rect")
             if not segments:
@@ -131,6 +134,7 @@ def check_rectangular_zones(
                 "last_exit": last_seg["last_exit"],
                 "duration_h": round(sum(s["duration_h"] for s in segments), 2),
                 "n_entries": len(segments),
+                "spans": [s["span"] for s in segments],
                 "n_points": sum(s["n_points"] for s in segments),
                 # 第一个进入点的坐标（供地图展示用）
                 "entry_lat": first_seg["entry_lat"],
@@ -161,7 +165,7 @@ def check_circular_zones(
     rows: List[Dict[str, Any]] = []
 
     for vid, vdf in traj_df.groupby("vessel_id", sort=False):
-        vdf = vdf.sort_values("time")
+        vdf = vdf.sort_values("time", kind="stable")
         for zone in zones:
             segments = _extract_violation_segments(vdf, zone, "circle")
             if not segments:
@@ -176,6 +180,7 @@ def check_circular_zones(
                 "last_exit": last_seg["last_exit"],
                 "duration_h": round(sum(s["duration_h"] for s in segments), 2),
                 "n_entries": len(segments),
+                "spans": [s["span"] for s in segments],
                 "n_points": sum(s["n_points"] for s in segments),
                 "entry_lat": first_seg["entry_lat"],
                 "entry_lon": first_seg["entry_lon"],
@@ -239,26 +244,18 @@ def get_violation_trajectory_segments(
     """
     result: Dict[int, Dict[str, Any]] = {}
 
-    for _, row in violation_df.iterrows():
-        vid = row["vessel_id"]
-        zone_name = row["zone_name"]
-
-        # 从原始轨迹中筛出该船在 first_entry ~ last_exit 时间范围内的点
-        vdf = traj_df[
-            (traj_df["vessel_id"] == vid)
-            & (traj_df["time"] >= pd.Timestamp(row["first_entry"]))
-            & (traj_df["time"] <= pd.Timestamp(row["last_exit"]))
-        ].sort_values("time")
-
-        if len(vdf) < 2:
-            continue
-
-        path = [[float(r.lon), float(r.lat)] for _, r in vdf.iterrows()]
-
-        if vid not in result:
-            result[vid] = {"paths": [], "zone_names": []}
-        result[vid]["paths"].append(path)
-        result[vid]["zone_names"].append(zone_name)
+    # Each half-open span indexes the stable, time-sorted vessel track used
+    # during detection. Never connect two visits across an out-of-zone gap.
+    for vid, visits in violation_df.groupby("vessel_id", sort=False):
+        track = traj_df.loc[traj_df["vessel_id"] == vid].sort_values("time", kind="stable")
+        for row in visits.itertuples():
+            for start, end in row.spans:
+                if end - start < 2:
+                    continue
+                path = track.iloc[start:end][["lon", "lat"]].to_numpy(dtype=float).tolist()
+                entry = result.setdefault(int(vid), {"paths": [], "zone_names": []})
+                entry["paths"].append(path)
+                entry["zone_names"].append(row.zone_name)
 
     return result
 
@@ -267,7 +264,7 @@ def _empty_violation_df() -> pd.DataFrame:
     return pd.DataFrame(columns=[
         "vessel_id", "zone_name", "zone_type",
         "first_entry", "last_exit", "duration_h",
-        "n_entries", "n_points", "entry_lat", "entry_lon",
+        "n_entries", "n_points", "entry_lat", "entry_lon", "spans",
     ])
 
 

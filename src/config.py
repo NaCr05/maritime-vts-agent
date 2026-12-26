@@ -3,6 +3,7 @@ import os
 from dotenv import load_dotenv
 
 BASE_DIR = Path(__file__).resolve().parents[1]
+load_dotenv(BASE_DIR / ".env")
 
 
 def _get_ascii_path(path: Path) -> Path:
@@ -34,21 +35,16 @@ def _get_ascii_path(path: Path) -> Path:
     return candidate
 
 
-# 用纯 ASCII 路径作为 HF / sentence-transformers 缓存目录，
-# 避免中文路径在 Windows 下出现 [Errno 22] 问题。
-_CACHE_DIR = _get_ascii_path(BASE_DIR) / ".cache"
-HF_HOME = os.environ["HF_HOME"] = str(_CACHE_DIR / "huggingface")
-XDG_CACHE_HOME = os.environ["XDG_CACHE_HOME"] = str(_CACHE_DIR)
-SENTENCE_TRANSFORMERS_HOME = os.environ["SENTENCE_TRANSFORMERS_HOME"] = str(
-    _CACHE_DIR / "sentence_transformers"
-)
-os.environ["HF_HUB_DISABLE_SYMLINKS_WARNING"] = "1"
-_CACHE_DIR.mkdir(parents=True, exist_ok=True)
+# Local retrieval needs no model directory. Respect existing application cache settings.
+if os.getenv("VTS_RETRIEVAL", "auto").strip().lower() != "lexical":
+    _CACHE_DIR = _get_ascii_path(BASE_DIR) / ".cache"
+    os.environ.setdefault("HF_HOME", str(_CACHE_DIR / "huggingface"))
+    os.environ.setdefault("SENTENCE_TRANSFORMERS_HOME", str(_CACHE_DIR / "sentence_transformers"))
+    os.environ.setdefault("HF_HUB_DISABLE_SYMLINKS_WARNING", "1")
 
 DATA_DIR = BASE_DIR / "data"
 AIS_KNOWLEDGE_DIR = DATA_DIR / "ais_knowledge"
 
-load_dotenv(BASE_DIR / ".env")
 
 LLM_API_KEY = os.getenv("LLM_API_KEY", "")
 LLM_BASE_URL = os.getenv("LLM_BASE_URL", "")

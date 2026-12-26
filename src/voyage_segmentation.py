@@ -162,8 +162,8 @@ def _segment_single_vessel(
         rows.append({
             "vessel_id": int(vessel_id),
             "trip_id": int(trip_id),
-            "start_time": trip_start.strftime("%Y-%m-%d %H:%M"),
-            "end_time": trip_end.strftime("%Y-%m-%d %H:%M"),
+            "start_time": trip_start.isoformat(sep=" "),
+            "end_time": trip_end.isoformat(sep=" "),
             "duration_h": round(duration_h, 1),
             "n_points": int(len(segment)),
             "distance_nm": round(float(distance_nm), 1),

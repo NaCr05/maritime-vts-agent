@@ -1,12 +1,11 @@
 """Run the real app with deterministic retrieval and no external model calls.
 
 AIS loading, RAGEngine, page routing, monthly calculations and document exporters
-are real. Only embedding initialization/retrieval is replaced for offline tests.
+are real. The local TF-IDF retrieval path needs no model download.
 """
 import os
 import sys
 from pathlib import Path
-from types import SimpleNamespace
 from unittest.mock import patch
 
 import streamlit as st
@@ -17,21 +16,11 @@ if str(ROOT) not in sys.path:
 os.environ['LLM_API_KEY'] = ''
 os.environ['VTS_HF_CACHE_DIR'] = str(ROOT / '.cache' / 'tests')
 
-# The existing app patches stderr on import; retain the test runner's capture.
-stderr_write, stderr_flush = sys.stderr.write, sys.stderr.flush
-try:
-    import app
-finally:
-    sys.stderr.write, sys.stderr.flush = stderr_write, stderr_flush
-
+os.environ["VTS_RETRIEVAL"] = "lexical"
+import app
 import src.ais_agent as ais_agent_module
 import src.rag_engine as rag_engine_module
 
-chunks = app.build_chunks(app.DATA_DIR)
-store = SimpleNamespace(
-    chunks=chunks,
-    retrieve=lambda question, top_k=4: [(0.9, chunk) for chunk in chunks[:top_k]],
-)
 real_download_button = st.download_button
 
 
@@ -43,7 +32,6 @@ def capture_download(label, data, **kwargs):
 
 
 with (
-    patch.object(app, 'load_vector_store', return_value=store),
     patch.object(ais_agent_module, 'LLM_API_KEY', ''),
     patch.object(rag_engine_module, 'LLM_API_KEY', ''),
     patch.object(st, 'download_button', side_effect=capture_download),

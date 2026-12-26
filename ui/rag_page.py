@@ -3,23 +3,23 @@ import streamlit as st
 
 def render_rag_page(rag_engine, top_k, registry, render_sources):
     st.subheader("海事知识库问答")
-    st.write("你可以追问任何之前提过的问题，系统会结合上下文一起检索并回答。")
-
-    # 引导用户区分 Tab 用途，避免在 Tab 1 问具体船数据
     st.info(
-        "💡 **本 Tab 用于查询 VTS / AIS 概念、规则、行业知识（基于知识库检索 + LLM 生成）。**\n\n"
-        "**查具体船只的数据（如\"船 18330 的统计摘要\"）请切到右边的 "
-        "\"AIS 轨迹分析 → 自然语言查询\"**"
+        "可询问海事概念或输入船号查看当前 CSV 的全期摘要。"
+        "按月统计、比较与轨迹回放请使用「AIS 轨迹分析」。"
     )
 
     if "messages" not in st.session_state:
         st.session_state.messages = []
 
-    for msg in st.session_state.messages:
+    history_start = st.session_state.get("history_start", 0)
+    for index, msg in enumerate(st.session_state.messages):
         with st.chat_message(msg["role"]):
             st.markdown(msg["content"])
+        if index + 1 == history_start:
+            st.caption("数据已重新加载。上方为历史回答，不参与后续问答。")
 
     if prompt := st.chat_input("请输入你的问题"):
+        history = st.session_state.messages[history_start:]
         st.session_state.messages.append({"role": "user", "content": prompt})
         with st.chat_message("user"):
             st.markdown(prompt)
@@ -32,7 +32,7 @@ def render_rag_page(rag_engine, top_k, registry, render_sources):
                     generator = rag_engine.stream_ask(
                         prompt,
                         top_k=top_k,
-                        chat_history=st.session_state.messages[:-1],
+                        chat_history=history,
                         vessel_ids=[m["vessel_id"] for m in registry],
                     )
 
@@ -54,7 +54,7 @@ def render_rag_page(rag_engine, top_k, registry, render_sources):
                     result = rag_engine.ask(
                         prompt,
                         top_k=top_k,
-                        chat_history=st.session_state.messages[:-1],
+                        chat_history=history,
                         vessel_ids=[m["vessel_id"] for m in registry],
                     )
                 st.markdown(result["answer"])
@@ -71,4 +71,5 @@ def render_rag_page(rag_engine, top_k, registry, render_sources):
 
     if st.session_state.messages and st.button("清空对话", type="secondary"):
         st.session_state.messages = []
+        st.session_state.history_start = 0
         st.rerun()

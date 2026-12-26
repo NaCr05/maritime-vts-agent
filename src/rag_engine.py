@@ -1,11 +1,11 @@
-import re
 from typing import Dict, Any, List, Optional, Generator
 
 from openai import OpenAI
 
 from src.config import LLM_API_KEY, LLM_BASE_URL, LLM_MODEL
 from src.prompts import SYSTEM_PROMPT, RAG_USER_TEMPLATE, GENERAL_USER_TEMPLATE
-from src.vector_store import SimpleVectorStore
+from src.agent_contract import requested_months
+from src.vector_store import SimpleVectorStore, requested_vessels
 
 
 class RAGEngine:
@@ -53,32 +53,6 @@ class RAGEngine:
                 return True
         return False
 
-    @classmethod
-    def _has_vessel_id(cls, text: str, vessel_ids: Optional[List[int]]) -> bool:
-        """检查问题文本是否包含知识库已知的船只 ID，命中则强制 RAG。"""
-        if not vessel_ids or not text:
-            return False
-        vid_pattern = re.compile(r"\b(\d{4,7})\b")
-        for m in vid_pattern.finditer(text):
-            if int(m.group(1)) in vessel_ids:
-                return True
-        return False
-
-    @classmethod
-    def _extract_vessel_ids(cls, text: str, vessel_ids: Optional[List[int]]) -> List[int]:
-        """从问题中提取已知船只 ID，保持用户输入顺序并去重。"""
-        if not vessel_ids or not text:
-            return []
-
-        known = set(vessel_ids)
-        found: List[int] = []
-        vid_pattern = re.compile(r"\b(\d{4,7})\b")
-        for m in vid_pattern.finditer(text):
-            vid = int(m.group(1))
-            if vid in known and vid not in found:
-                found.append(vid)
-        return found
-
     def __init__(self, vector_store: SimpleVectorStore):
         self.vector_store = vector_store
         self._client: Optional[OpenAI] = None
@@ -96,42 +70,6 @@ class RAGEngine:
             )
 
         return "\n\n".join(context_parts)
-
-    def _retrieve(
-        self,
-        question: str,
-        top_k: int,
-        vessel_ids: Optional[List[int]] = None,
-    ) -> List[tuple]:
-        """
-        混合检索：
-        - 如果问题中出现已知船号，先精确召回对应 AIS 知识文件；
-        - 再用向量检索补充其他相关片段。
-
-        这样可以避免 embedding 把 18330 这类纯数字船号检索到相近但错误的船。
-        """
-        exact_results: List[tuple] = []
-        matched_ids = self._extract_vessel_ids(question, vessel_ids)
-        if matched_ids:
-            target_docs = {f"ais_knowledge/vessel_{vid}.txt" for vid in matched_ids}
-            for chunk in self.vector_store.chunks:
-                if chunk.doc_name in target_docs:
-                    exact_results.append((1.0, chunk))
-
-        semantic_results = self.vector_store.retrieve(question, top_k=top_k)
-
-        merged: List[tuple] = []
-        seen = set()
-        for score, chunk in exact_results + semantic_results:
-            key = (chunk.doc_name, chunk.chunk_id)
-            if key in seen:
-                continue
-            seen.add(key)
-            merged.append((score, chunk))
-            if len(merged) >= top_k:
-                break
-
-        return merged
 
     def _fallback_answer(self, question: str, context: str) -> str:
         """
@@ -156,7 +94,7 @@ class RAGEngine:
         if self._client is not None:
             return self._client
 
-        client_kwargs = {"api_key": LLM_API_KEY}
+        client_kwargs = {"api_key": LLM_API_KEY, "timeout": 45, "max_retries": 1}
         if LLM_BASE_URL:
             client_kwargs["base_url"] = LLM_BASE_URL
         self._client = OpenAI(**client_kwargs)
@@ -173,9 +111,8 @@ class RAGEngine:
         return {
             "available": bool(LLM_API_KEY),
             "model": LLM_MODEL,
-            "base_url": LLM_BASE_URL or "(default OpenAI)",
-            "api_key_preview": (LLM_API_KEY[:7] + "..." + LLM_API_KEY[-4:])
-            if LLM_API_KEY else "(未配置)",
+            "base_url": "自定义服务" if LLM_BASE_URL else "OpenAI",
+            "api_key_preview": "已配置" if LLM_API_KEY else "未配置",
         }
 
     def get_llm_info(self) -> dict:
@@ -191,34 +128,18 @@ class RAGEngine:
         self, retrieved_results: List[tuple], question: str = "",
         vessel_ids: Optional[List[int]] = None
     ) -> tuple[str, Optional[str]]:
-        """
-        判断检索质量，返回 (mode, context_or_None)。
-        - mode == "rag": 知识库有相关内容，context 有效
-        - mode == "general": 知识库无相关内容，退回大模型自身知识
-
-        决策规则（先后顺序）：
-        1. 没有检索到任何片段 → general
-        2. 问题包含知识库核心关键词 → 强制 rag（绕过相似度阈值）
-        3. 问题包含已知船只 ID → 强制 rag
-        4. 最高相似度 >= 阈值 → rag
-        5. 否则 → general
-        """
-        if not retrieved_results:
-            return "general", None
-
-        # 关键词命中兜底：解决 embedding 模型对短查询打分偏低的问题
-        if self._has_kb_keyword(question):
+        ids = requested_vessels(question, vessel_ids or ())
+        if ids:
+            indexed = {chunk.doc_name for _, chunk in retrieved_results}
+            if any((vessel_ids is not None and vid not in vessel_ids)
+                   or f"ais_knowledge/vessel_{vid}.txt" not in indexed for vid in ids):
+                return "insufficient", None
             return "rag", self._build_context(retrieved_results)
-
-        # 船只 ID 命中兜底：用户问具体船只时强制走 RAG
-        if self._has_vessel_id(question, vessel_ids):
+        if retrieved_results and (
+            self._has_kb_keyword(question) or retrieved_results[0][0] >= self.RETRIEVAL_THRESHOLD
+        ):
             return "rag", self._build_context(retrieved_results)
-
-        max_score = retrieved_results[0][0]  # 已按相似度降序排列
-        if max_score < self.RETRIEVAL_THRESHOLD:
-            return "general", None
-
-        return "rag", self._build_context(retrieved_results)
+        return "general", None
 
     def _format_sources(self, retrieved_results) -> List[Dict[str, Any]]:
         """
@@ -249,7 +170,11 @@ class RAGEngine:
         """构建发送给 LLM 的 messages 列表。"""
         messages: List[Dict[str, str]] = [{"role": "system", "content": SYSTEM_PROMPT}]
         if chat_history:
-            messages.extend(chat_history)
+            messages.extend(
+                {"role": m["role"], "content": m["content"][:4000]}
+                for m in chat_history[-8:]
+                if m.get("role") in {"user", "assistant"} and isinstance(m.get("content"), str)
+            )
 
         if mode == "rag":
             user_prompt = RAG_USER_TEMPLATE.format(
@@ -261,134 +186,60 @@ class RAGEngine:
         messages.append({"role": "user", "content": user_prompt})
         return messages
 
-    def ask(
-        self,
-        question: str,
-        top_k: int = 4,
-        chat_history: Optional[List[Dict[str, str]]] = None,
-        vessel_ids: Optional[List[int]] = None,
-    ) -> Dict[str, Any]:
-        """
-        RAG 问答题函数（非流式，向后兼容旧调用）。
-
-        Hybrid 策略：
-        - 知识库检索质量高（最高相似度 >= RETRIEVAL_THRESHOLD）
-          → 基于知识库片段回答
-        - 知识库无相关内容（最高相似度 < RETRIEVAL_THRESHOLD）
-          → 退回大模型自身知识回答，并标注来源
-        """
-        retrieved_results = self._retrieve(question, top_k=top_k, vessel_ids=vessel_ids)
-        mode, context = self._classify_retrieval_quality(
-            retrieved_results, question, vessel_ids
-        )
-
-        client = self._build_client()
-        if client is None:
-            if mode == "rag":
-                return {
-                    "answer": self._fallback_answer(question, context),
-                    "sources": self._format_sources(retrieved_results),
-                    "retrieval_mode": "rag",
-                }
-            return {
-                "answer": (
-                    "当前未配置 LLM_API_KEY，无法生成回答。"
-                    "请在 .env 中配置 API Key 后重试。"
-                ),
-                "sources": [],
-                "retrieval_mode": "general",
-            }
-
-        messages = self._build_messages(question, mode, context, chat_history)
-
-        response = client.chat.completions.create(
-            model=LLM_MODEL,
-            messages=messages,
-            temperature=0.2,
-        )
-
-        answer = response.choices[0].message.content
-
-        # 知识库无相关内容时，在答案开头追加标注
-        if mode == "general":
-            answer = (
-                "📚 知识库中未找到相关内容，以下回答基于大模型通用知识：\n\n"
-                + answer
-            )
-
-        return {
-            "answer": answer,
-            "sources": self._format_sources(retrieved_results) if mode == "rag" else [],
-            "retrieval_mode": mode,
-        }
+    def ask(self, question: str, top_k: int = 4, chat_history=None, vessel_ids=None) -> dict:
+        return self._respond(question, top_k, chat_history, vessel_ids, stream=False)
 
     def stream_ask(
-        self,
-        question: str,
-        top_k: int = 4,
-        chat_history: Optional[List[Dict[str, str]]] = None,
-        vessel_ids: Optional[List[int]] = None,
+        self, question: str, top_k: int = 4, chat_history=None, vessel_ids=None,
     ) -> Generator[str, None, Dict[str, Any]]:
-        """
-        流式 RAG 问答。
+        return self._generate(question, top_k, chat_history, vessel_ids, stream=True)
 
-        Hybrid 策略（与 ask 一致）：
-        - 高相似度 → RAG 路径
-        - 低相似度 → 大模型自身知识路径
+    def _respond(self, question, top_k, chat_history, vessel_ids, stream):
+        result = self._generate(question, top_k, chat_history, vessel_ids, stream)
+        while True:
+            try:
+                next(result)
+            except StopIteration as done:
+                return done.value
 
-        返回一个生成器，每次 yield 一段 LLM 输出文本。
-        生成器最终 return 一个 dict，包含完整答案和 sources（供前端缓存展示）。
-        """
-        retrieved_results = self._retrieve(question, top_k=top_k, vessel_ids=vessel_ids)
-        mode, context = self._classify_retrieval_quality(
-            retrieved_results, question, vessel_ids
-        )
-
-        sources = self._format_sources(retrieved_results) if mode == "rag" else []
-        final_payload: Dict[str, Any] = {
-            "sources": sources,
-            "retrieval_mode": mode,
-        }
-
-        client = self._build_client()
-        if client is None:
-            if mode == "rag":
-                answer = self._fallback_answer(question, context)
-                final_payload["answer"] = answer
-                yield answer
-                return final_payload
-            answer = (
-                "当前未配置 LLM_API_KEY，无法生成回答。"
-                "请在 .env 中配置 API Key 后重试。"
-            )
-            final_payload["answer"] = answer
+    def _generate(self, question, top_k, chat_history, vessel_ids, stream):
+        if requested_months(question) and requested_vessels(question, vessel_ids or ()):
+            answer = "船只摘要覆盖全部观测期。请在「AIS 轨迹分析」中查询指定月份或查看月度报告。"
             yield answer
-            return final_payload
-
-        messages = self._build_messages(question, mode, context, chat_history)
-
+            return {"answer": answer, "sources": [], "retrieval_mode": "insufficient"}
+        hits = self.vector_store.retrieve(question, top_k=top_k)
+        mode, context = self._classify_retrieval_quality(hits, question, vessel_ids)
+        sources = self._format_sources(hits) if mode == "rag" else []
+        parts = []
         try:
-            if mode == "general":
-                yield "📚 知识库中未找到相关内容，以下回答基于大模型通用知识：\n\n"
-
-            stream = client.chat.completions.create(
-                model=LLM_MODEL,
-                messages=messages,
-                temperature=0.2,
-                stream=True,
-            )
-
-            collected: List[str] = []
-            for chunk in stream:
-                delta = chunk.choices[0].delta.content
-                if delta:
-                    collected.append(delta)
-                    yield delta
-
-            final_payload["answer"] = "".join(collected)
-            return final_payload
-        except Exception as e:
-            err_answer = f"⚠️ LLM 调用失败：{e}"
-            final_payload["answer"] = err_answer
-            yield err_answer
-            return final_payload
+            if mode == "insufficient":
+                parts.append("没有覆盖所查船号的完整资料。请核对船号、增大 top_k 或使用 AIS 轨迹分析。")
+                yield parts[-1]
+            elif (client := self._build_client()) is None:
+                parts.append(self._fallback_answer(question, context) if context else
+                             "未匹配到本地资料，当前未配置 LLM_API_KEY，无法生成回答。")
+                if not context:
+                    mode = "insufficient"
+                yield parts[-1]
+            else:
+                messages = self._build_messages(question, mode, context, chat_history)
+                response = client.chat.completions.create(
+                    model=LLM_MODEL, messages=messages, temperature=0.2, stream=stream,
+                )
+                tokens = ((event.choices[0].delta.content for event in response if event.choices)
+                          if stream else (response.choices[0].message.content,))
+                for token in tokens:
+                    if not token:
+                        continue
+                    if not parts and mode == "general":
+                        parts.append("以下回答来自模型通用知识，未引用本地资料。\n\n")
+                        yield parts[-1]
+                    parts.append(token)
+                    yield token
+                if not "".join(parts).strip():
+                    raise ValueError("empty completion")
+        except Exception:
+            mode = "error"
+            parts.append("\n\n模型请求未完成，请勿依赖不完整的回答。请检查网络和模型配置。")
+            yield parts[-1]
+        return {"answer": "".join(parts), "sources": sources, "retrieval_mode": mode}

@@ -1,21 +1,19 @@
-# Page regression tests
+# Offline regression tests
 
-Run from the repository root in a virtual environment:
+Run from the repository root in a virtual environment.
 
-```text
+```sh
 python -m pip install -r requirements-test.txt
 python -m pytest tests -q
 ```
 
-The six cases exercise the real Streamlit application with AppTest:
+- An independent CSV reader checks month-by-vessel counts and stopped points for all 40 sampled months. Synthetic data covers time offsets, file merges, invalid rows and crossing north.
+- AppTest exercises each main page and AIS section with the local TF-IDF index. The largest month passes through the full navigation and injected report callbacks. Tests parse Markdown, DOCX and PDF downloads and invalidate stale reports after an option changes.
+- Synthetic tracks cover separate geofence visits, multi-vessel stops and sub-minute voyage endpoints. The batch-based clustering implementation is compared to scikit-learn DBSCAN on four input settings.
+- All 13 tools have a successful, JSON-serializable case. Scripted model responses exercise invalid arguments, missing evidence, retry, provider errors and concept answers. Exact vessel-ID retrieval tests include mixed Chinese and numbers.
 
-- Enter the RAG page, submit a question without an API key, and receive source-backed text.
-- Reach the monthly report and geofence pages through their actual navigation selections.
-- Generate a report for the largest month in the bundled dataset, both through the full navigation and directly through the injected page callbacks. Verify month boundaries, vessel and row totals, Markdown content, parseable DOCX tables and PDF text, and persistence after rerun.
-- Explain that natural-language AIS queries require `LLM_API_KEY`, without claiming a keyword fallback.
+- Tests replace outdated vessel files in memory, check history boundaries after reload, and withhold answers based on the wrong month. For vessel `18330` the November 2020 count is 74 of 1,880 total observations.
 
-`tests/smoke_app.py` substitutes a deterministic retrieval fixture for embedding initialization and retrieval. It still runs the real AIS loader, RAGEngine, page routing, monthly calculations, anomaly/geofence analysis, and document exporters. The fixture forces the API key to be empty; no online LLM or model download is needed.
+The tests send no live model requests. They do not measure model accuracy, embedding quality, map tile availability or first-time semantic model installation. Install `requirements.txt` to exercise the semantic path separately.
 
-This suite does not validate embedding quality, first-time model installation, live LLM behavior, map tile availability, or every application page. The dependency file intentionally omits sentence-transformers; use `requirements.txt` to run the unmodified application.
-
-Set `VTS_TEST_OUTPUT_DIR` to a local directory to retain the generated Markdown, Word and PDF report for manual inspection. Generated reports are not committed.
+Set `VTS_TEST_OUTPUT_DIR` only when you want to keep exported reports for manual inspection.

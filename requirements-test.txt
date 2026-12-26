@@ -1,5 +1,5 @@
-# UI regressions use a deterministic retrieval fixture; no model download or API key.
-streamlit>=1.30.0
+# UI regressions use local TF-IDF; no model download or API key.
+streamlit>=1.52.0
 pydeck>=0.8.0
 pandas>=2.0.0
 numpy>=1.24.0

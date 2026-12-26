@@ -1,122 +1,43 @@
-"""
-AIS 数据集快速扫描脚本
-扫描 dataset/ 下所有 CSV，汇总元数据
-"""
-import pandas as pd
-import numpy as np
-from pathlib import Path
-from datetime import datetime
+"""Export metadata using the same normalized data as the app."""
 import json
+from pathlib import Path
+from tempfile import NamedTemporaryFile
 
-DATASET_DIR = Path(__file__).parent.parent / "dataset"
-OUTPUT_FILE = Path(__file__).parent.parent / "data" / "vessel_summary.json"
+import numpy as np
+import pandas as pd
+
+if __package__:
+    from .ais_loader import AISLoader, SUMMARY_FILE, read_points, vessel_records
+else:
+    from ais_loader import AISLoader, SUMMARY_FILE, read_points, vessel_records
 
 
 def scan_vessel(csv_path: Path) -> dict | None:
+    points, _ = read_points(csv_path)
+    if points.empty:
+        return None
+    if points.vessel_id.nunique() != 1:
+        raise ValueError("scan_vessel 只接受单船 CSV，请使用 AISLoader 扫描多艘船")
+    return vessel_records(points, {int(points.vessel_id.iloc[0]): [csv_path.name]})[0]
+
+
+def export_summary(loader: AISLoader, target: Path = SUMMARY_FILE) -> None:
+    payload = json.dumps(loader.registry, ensure_ascii=False, indent=2, allow_nan=False)
+    target.parent.mkdir(parents=True, exist_ok=True)
+    with NamedTemporaryFile(dir=target.parent, delete=False) as tmp:
+        work = Path(tmp.name)
     try:
-        df = pd.read_csv(csv_path, encoding="utf-8")
-    except Exception:
-        try:
-            df = pd.read_csv(csv_path, encoding="gbk")
-        except Exception:
-            return None
-
-    if len(df) == 0:
-        return None
-
-    col_map = {}
-    for col in df.columns:
-        col_lower = col.lower().strip()
-        if col in ["渔船ID", "vessel_id", "ship_id"]:
-            col_map[col] = "vessel_id"
-        elif col in ["lat", "LAT", "纬度", "latitude"]:
-            col_map[col] = "lat"
-        elif col in ["lon", "LON", "经度", "longitude"]:
-            col_map[col] = "lon"
-        elif col in ["速度", "sog", "SOG", "speed"]:
-            col_map[col] = "sog"
-        elif col in ["方向", "cog", "COG", "heading", "direction"]:
-            col_map[col] = "cog"
-        elif col in ["time", "Time", "TIMESTAMP", "时间", "timestamp"]:
-            col_map[col] = "time"
-        elif col in ["vessel_name", "VesselName", "船名", "name"]:
-            col_map[col] = "vessel_name"
-
-    for old, new in col_map.items():
-        df.rename(columns={old: new}, inplace=True)
-
-    required = ["vessel_id", "lat", "lon", "sog", "cog", "time"]
-    if not all(c in df.columns for c in required):
-        return None
-
-    df["time"] = pd.to_datetime(df["time"], errors="coerce")
-    df = df.dropna(subset=["time", "lat", "lon"])
-
-    if len(df) == 0:
-        return None
-
-    vessel_id = int(df["vessel_id"].iloc[0])
-    lat_min = float(df["lat"].min())
-    lat_max = float(df["lat"].max())
-    lon_min = float(df["lon"].min())
-    lon_max = float(df["lon"].max())
-    sog_min = float(df["sog"].min())
-    sog_max = float(df["sog"].max())
-    sog_mean = float(df["sog"].mean())
-    time_min = df["time"].min().isoformat()
-    time_max = df["time"].max().isoformat()
-    n_points = len(df)
-
-    duration_hours = (df["time"].max() - df["time"].min()).total_seconds() / 3600
-    sample_rate_min = (
-        df["time"].sort_values().diff().dropna().dt.total_seconds().median() / 60
-        if len(df) > 1
-        else None
-    )
-
-    # 速度为0的点数（可能表示停泊/锚地）
-    n_stopped = int((df["sog"] < 0.5).sum())
-
-    return {
-        "vessel_id": vessel_id,
-        "n_points": n_points,
-        "time_start": time_min,
-        "time_end": time_max,
-        "lat_range": [lat_min, lat_max],
-        "lon_range": [lon_min, lon_max],
-        "sog_range": [round(sog_min, 1), round(sog_max, 1)],
-        "sog_mean": round(sog_mean, 1),
-        "duration_hours": round(duration_hours, 1),
-        "sample_rate_min": round(sample_rate_min, 1) if sample_rate_min else None,
-        "n_stopped_points": n_stopped,
-        "stopped_ratio": round(n_stopped / n_points * 100, 1),
-        "filename": csv_path.name,
-    }
+        work.write_text(payload, encoding="utf-8")
+        work.replace(target)
+    finally:
+        work.unlink(missing_ok=True)
 
 
 def main():
-    csv_files = sorted(DATASET_DIR.glob("*.csv"))
-    print(f"找到 {len(csv_files)} 个 CSV 文件，开始扫描...")
-
-    results = []
-    for i, f in enumerate(csv_files):
-        meta = scan_vessel(f)
-        if meta:
-            results.append(meta)
-            print(f"  [{i+1:3d}/{len(csv_files)}] {meta['vessel_id']:6d}  "
-                  f"| {meta['n_points']:5d} 点 "
-                  f"| {meta['time_start'][:10]} ~ {meta['time_end'][:10]} "
-                  f"| 停泊率 {meta['stopped_ratio']}%")
-        else:
-            print(f"  [{i+1:3d}/{len(csv_files)}] {f.name} -- 解析失败，跳过")
-
-    print(f"\n成功扫描 {len(results)} 个有效文件")
-
-    OUTPUT_FILE.parent.mkdir(parents=True, exist_ok=True)
-    with open(OUTPUT_FILE, "w", encoding="utf-8") as fp:
-        json.dump(results, fp, ensure_ascii=False, indent=2)
-    print(f"结果已保存到: {OUTPUT_FILE}")
-
+    loader = AISLoader()
+    results = loader.registry
+    export_summary(loader)
+    print(f"已写入 {SUMMARY_FILE}，过滤无效记录 {sum(loader.rejected_rows.values())} 条")
     # ===== 汇总统计 =====
     print("\n" + "=" * 60)
     print("【汇总统计】")
@@ -132,7 +53,9 @@ def main():
     print(f"最多点数船只:   {max(n_points_list)} 点")
     print(f"最少点数船只:   {min(n_points_list)} 点")
     print(f"平均航行时长:   {np.mean(durations):.1f} 小时")
-    print(f"平均采样间隔:   {np.median([r['sample_rate_min'] for r in results if r['sample_rate_min']]):.0f} 分钟")
+    intervals = [r["sample_rate_min"] for r in results if r["sample_rate_min"] is not None]
+    if intervals:
+        print(f"采样间隔中位数为 {np.median(intervals):.1f} 分钟")
 
     print(f"\n平均停泊率:     {np.mean(stopped_ratios):.1f}%")
     print(f"停泊率 > 50% 的船: {sum(1 for r in stopped_ratios if r > 50)} 艘  "
@@ -160,10 +83,7 @@ def main():
                 overlapping_pairs.append((id1, id2, s1.date(), s2.date(), str(overlap)))
 
     # 按月份分组
-    month_counts = {}
-    for r in results:
-        month = r["time_start"][:7]
-        month_counts[month] = month_counts.get(month, 0) + 1
+    month_counts = loader.all_data.groupby(loader.all_data.time.dt.strftime("%Y-%m")).vessel_id.nunique().to_dict()
 
     print(f"\n按月份船只分布（船只可能跨月）:")
     for month, count in sorted(month_counts.items()):

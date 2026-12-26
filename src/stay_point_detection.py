@@ -11,12 +11,38 @@ from typing import Tuple
 
 import numpy as np
 import pandas as pd
-from sklearn.cluster import DBSCAN
-
-from src.geo_fence import haversine_nm
+from sklearn.neighbors import BallTree
 
 
 EARTH_RADIUS_NM = 3440.065
+
+
+def _density_labels(coords, radius, min_samples):
+    """Expand core points in input order without saving the full radius graph.
+
+    A dense anchorage can otherwise require millions of pairwise edges. Count
+    neighbors first, then materialize at most one small batch at a time.
+    """
+    if not np.isfinite(radius) or radius <= 0 or type(min_samples) is not int or min_samples < 1:
+        raise ValueError("DBSCAN radius and minimum sample count must be positive")
+    tree = BallTree(coords, metric="haversine")
+    core = tree.query_radius(coords, radius, count_only=True) >= min_samples
+    labels = np.full(len(coords), -1, dtype=int)
+    cluster = 0
+    for seed in np.flatnonzero(core):
+        if labels[seed] != -1:
+            continue
+        labels[seed] = cluster
+        pending = [seed]
+        while pending:
+            batch = pending[-32:]
+            del pending[-32:]
+            for neighbors in tree.query_radius(coords[batch], radius):
+                fresh = neighbors[labels[neighbors] == -1]
+                labels[fresh] = cluster
+                pending.extend(fresh[core[fresh]])
+        cluster += 1
+    return labels
 
 
 def detect_anchor_clusters(
@@ -54,24 +80,20 @@ def detect_anchor_clusters(
 
     coords_rad = np.radians(stop_df[["lat", "lon"]].to_numpy(dtype=float))
     eps_rad = eps_nm / EARTH_RADIUS_NM
-    labels = DBSCAN(
-        eps=eps_rad,
-        min_samples=min_samples,
-        metric="haversine",
-    ).fit_predict(coords_rad)
+    labels = _density_labels(coords_rad, eps_rad, min_samples)
 
     stop_df["cluster_id"] = labels.astype(int)
 
     rows: list[dict] = []
     for cluster_id, cdf in stop_df[stop_df["cluster_id"] >= 0].groupby("cluster_id"):
         center_lat = float(cdf["lat"].mean())
-        center_lon = float(cdf["lon"].mean())
-        radius_nm = 0.0
-        if len(cdf) > 0:
-            radius_nm = max(
-                haversine_nm(center_lat, center_lon, float(r.lat), float(r.lon))
-                for _, r in cdf.iterrows()
-            )
+        angles = np.radians(cdf["lon"].to_numpy())
+        center_lon = float(np.degrees(np.arctan2(np.sin(angles).mean(), np.cos(angles).mean())))
+        offsets = np.radians(cdf["lat"].to_numpy() - center_lat)
+        a = (np.sin(offsets / 2) ** 2
+             + np.cos(np.radians(center_lat)) * np.cos(np.radians(cdf["lat"].to_numpy()))
+             * np.sin((angles - np.radians(center_lon)) / 2) ** 2)
+        radius_nm = 2 * EARTH_RADIUS_NM * np.arcsin(np.sqrt(np.clip(a.max(), 0, 1)))
 
         first_time = pd.Timestamp(cdf["time"].min())
         last_time = pd.Timestamp(cdf["time"].max())

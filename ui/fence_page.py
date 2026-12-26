@@ -53,7 +53,9 @@ def render_fence_page(ais_query, registry, restricted_zones, safe_deck):
             c_lon = st.number_input("中心经度", key="fence_custom_lon", min_value=0.0, max_value=180.0, value=122.0, format="%.4f")
             c_r = st.number_input("半径（海里）", key="fence_custom_r", min_value=0.5, max_value=50.0, value=5.0, step=0.5)
             if st.button("确认添加", key="fence_add_btn"):
-                if c_name and c_name not in [z["name"] for z in restricted_zones]:
+                c_name = c_name.strip()
+                existing = [z["name"] for z in [*restricted_zones, *st.session_state.get("custom_zones", [])]]
+                if c_name and c_name not in existing:
                     st.session_state.custom_zones = getattr(st.session_state, "custom_zones", [])
                     st.session_state.custom_zones.append({
                         "name": c_name,
@@ -64,8 +66,8 @@ def render_fence_page(ais_query, registry, restricted_zones, safe_deck):
                     })
                     st.success(f"已添加区域：{c_name}（{c_lat}°N, {c_lon}°E，半径 {c_r} 海里）")
                     st.rerun()
-                elif c_name in [z["name"] for z in restricted_zones]:
-                    st.warning("名称已存在，请换一个名称")
+                else:
+                    st.warning("请填写没有使用过的区域名称")
 
     # 构建最终检测区域列表
     all_zones = []
@@ -77,7 +79,7 @@ def render_fence_page(ais_query, registry, restricted_zones, safe_deck):
 
     # 一键以「船只实际活动范围」创建测试区域
     if len(fence_vessel_ids) > 0:
-        with st.expander("🎯 一键用选中船只的活动中心建测试区域（必定触发违例）", expanded=False):
+        with st.expander("🎯 一键用选中船只的活动中心建测试区域", expanded=False):
             col_info = st.columns([1, 3])
             with col_info[0]:
                 test_zone_radius = st.number_input(
@@ -113,18 +115,12 @@ def render_fence_page(ais_query, registry, restricted_zones, safe_deck):
             is_custom = i >= len(all_zones) - len(custom_zones)
             tag = f"🔵 {z['name']}" if is_custom else f"🔷 {z['name']}"
             parts.append(tag)
-        if custom_zones:
-            parts.append(f"🗑️ [清除全部自定义区域]")
         st.caption("✅ 已选 " + " | ".join(parts))
     else:
-        st.caption("ℹ️ 暂未选择任何禁航区域，可直接点击上方按钮开始检测")
+        st.caption("ℹ️ 请选择或添加至少一个区域后再进行检测")
 
-    # 清除全部自定义区域的响应（通过 session_state 标志触发）
-    if "fence_clear_custom" not in st.session_state:
-        st.session_state.fence_clear_custom = False
-    if st.session_state.fence_clear_custom:
+    if custom_zones and st.button("清除全部自定义区域", key="fence_clear_custom"):
         st.session_state.custom_zones = []
-        st.session_state.fence_clear_custom = False
         st.rerun()
 
     if custom_zones:
@@ -140,10 +136,14 @@ def render_fence_page(ais_query, registry, restricted_zones, safe_deck):
     # 检测按钮（始终显示，不依赖是否选择了区域）
     col_display, col_btn = st.columns([4, 1])
     with col_btn:
-        run_check = st.button("🔍 检测违例", type="primary", use_container_width=True)
+        run_check = st.button("🔍 检测违例", type="primary", width="stretch", key="fence_run")
 
     if run_check:
-        if not fence_vessel_ids:
+        st.session_state.fence_violation_segments = None
+        if not all_zones:
+            st.warning("请先选择至少一个区域。")
+            st.session_state.fence_violations = None
+        elif not fence_vessel_ids:
             st.warning("请先选择至少一艘船。")
             st.session_state.fence_violations = None
         else:
@@ -157,9 +157,10 @@ def render_fence_page(ais_query, registry, restricted_zones, safe_deck):
                         st.session_state.fence_violation_segments = segs
                     else:
                         st.session_state.fence_violation_segments = None
-                except Exception as e:
-                    st.error(f"检测失败：{e}")
+                except Exception:
+                    st.error("围栏检测未完成，请检查输入数据和区域参数。")
                     st.session_state.fence_violations = None
+                    return
 
                 violations = st.session_state.fence_violations
 
@@ -193,7 +194,7 @@ def render_fence_page(ais_query, registry, restricted_zones, safe_deck):
                     ]].copy()
                     disp["vessel_id"] = disp["vessel_id"].apply(lambda x: f"船 {int(x)}")
                     disp.columns = ["船只", "区域", "类型", "首次进入", "滞留时长(h)", "进入次数", "轨迹点数"]
-                    st.dataframe(disp, use_container_width=True, hide_index=True)
+                    st.dataframe(disp, width="stretch", hide_index=True)
 
                     # ⑤ 违例轨迹地图
                     if st.session_state.fence_violation_segments:
@@ -278,7 +279,7 @@ def render_fence_page(ais_query, registry, restricted_zones, safe_deck):
                                 "style": {"color": "white", "font-size": "12px"},
                             },
                         )
-                        st.pydeck_chart(deck_fence, use_container_width=True)
+                        st.pydeck_chart(deck_fence, width="stretch")
 
                         # 图例
                         col_leg1, col_leg2, col_leg3 = st.columns(3)

@@ -6,7 +6,7 @@ data/ais_knowledge/ 目录，供 document_loader.build_chunks 读取。
 """
 from __future__ import annotations
 
-import json
+from tempfile import NamedTemporaryFile
 from pathlib import Path
 from typing import TYPE_CHECKING, Optional
 
@@ -21,6 +21,16 @@ DEFAULT_OUTPUT_DIR_NAME = "ais_knowledge"
 
 def _ensure_dir(path: Path) -> None:
     path.mkdir(parents=True, exist_ok=True)
+
+
+def _write_snapshot(path: Path, text: str):
+    with NamedTemporaryFile(dir=path.parent, delete=False) as tmp:
+        temporary = Path(tmp.name)
+    try:
+        temporary.write_text(text, encoding="utf-8")
+        temporary.replace(path)
+    finally:
+        temporary.unlink(missing_ok=True)
 
 
 def export_vessel_knowledge(
@@ -44,18 +54,14 @@ def export_vessel_knowledge(
     if vessel_ids is None:
         vessel_ids = [m["vessel_id"] for m in ais_query.loader.registry]
 
-    written = 0
-    for vid in vessel_ids:
-        try:
-            text = ais_query.generate_rag_knowledge(vid)
-        except Exception:
-            continue
-        fname = f"vessel_{vid}.txt"
-        doc_name = f"{prefix}{fname}"
-        (output_dir / fname).write_text(text, encoding="utf-8")
-        written += 1
-
-    return written
+    valid = {m["vessel_id"] for m in ais_query.loader.registry}
+    if any(type(vid) is not int or vid not in valid for vid in vessel_ids):
+        raise ValueError("所选船号不在当前数据集中")
+    selected = list(dict.fromkeys(vessel_ids))
+    for vid in selected:
+        text = ais_query.generate_rag_knowledge(vid)
+        _write_snapshot(output_dir / f"vessel_{vid}.txt", text)
+    return len(selected)
 
 
 def export_anomaly_knowledge(
@@ -114,7 +120,7 @@ def export_anomaly_knowledge(
 
     text = "\n".join(lines)
     out_path = output_dir / filename
-    out_path.write_text(text, encoding="utf-8")
+    _write_snapshot(out_path, text)
     return out_path
 
 
@@ -149,20 +155,12 @@ def export_all_ais_knowledge(
     )
     n_anomaly_files = 0
     if include_anomaly and anomalies is not None:
-        try:
-            import pandas as pd
-            has_cols = hasattr(anomalies, "columns") and {
-                "vessel_id", "time", "sog", "z_score", "anomaly_type"
-            }.issubset(set(anomalies.columns))
-            if has_cols and len(anomalies) > 0:
-                p = anomaly_params or {"threshold": 2.5, "mode": "by_vessel", "min_n": 5}
-                p = export_anomaly_knowledge(
-                    ais_query, anomalies, p, output_dir, prefix=prefix
-                )
-                if p is not None:
-                    n_anomaly_files = 1
-        except Exception:
-            pass
+        required = {"vessel_id", "time", "sog", "z_score", "anomaly_type", "sog_mean", "sog_std"}
+        if not required.issubset(getattr(anomalies, "columns", ())):
+            raise ValueError("异常列表缺少必要字段")
+        params = anomaly_params or {"threshold": 2.5, "mode": "by_vessel", "min_n": 5}
+        snapshot = export_anomaly_knowledge(ais_query, anomalies, params, output_dir, prefix=prefix)
+        n_anomaly_files = int(snapshot is not None)
 
     return {
         "n_vessels": n_vessels,

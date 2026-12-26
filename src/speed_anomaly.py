@@ -133,12 +133,12 @@ def detect_global(
     适用于：希望渔船和货船共享同一速度基线，或数据量极少无法按船统计。
     返回格式与 detect_by_vessel 相同，但 sog_mean/sog_std 为全局值。
     """
-    all_traj = all_traj.sort_values("time").copy()
-    clean = _filter_moored_segments(
-        all_traj,
-        stop_threshold=stop_threshold,
-        min_run=min_stop_run,
-    )
+    # Pool speeds only after identifying moored runs for each vessel.
+    groups = [
+        _filter_moored_segments(group.sort_values("time", kind="stable"), stop_threshold, min_stop_run)
+        for _, group in all_traj.groupby("vessel_id", sort=False)
+    ]
+    clean = pd.concat(groups, ignore_index=True) if groups else all_traj
     if len(clean) < 2:
         return pd.DataFrame(columns=[
             "vessel_id", "time", "lat", "lon", "sog",
