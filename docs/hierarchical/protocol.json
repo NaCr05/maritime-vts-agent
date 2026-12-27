@@ -1,0 +1,67 @@
+{
+  "version": 1,
+  "primary": {
+    "split": "summer",
+    "budget": 12,
+    "failure": 0.2,
+    "comparators": [
+      "staged_hybrid",
+      "manager_sl",
+      "staged_sl",
+      "staged_knn"
+    ],
+    "metrics": [
+      "coverage",
+      "reward"
+    ]
+  },
+  "secondary_splits": [
+    "winter",
+    "pacific",
+    "historical"
+  ],
+  "validation": "validation",
+  "budgets": [
+    10,
+    12
+  ],
+  "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "train": {
+    "worker": 480,
+    "manager": 240,
+    "tape": 17,
+    "failure": 0.2,
+    "paths": 4,
+    "staged_episodes": 500
+  },
+  "test_tapes": [
+    [
+      29,
+      0.2
+    ],
+    [
+      53,
+      0.2
+    ],
+    [
+      83,
+      0.2
+    ],
+    [
+      29,
+      0
+    ],
+    [
+      29,
+      0.4
+    ]
+  ],
+  "bootstrap": "10000 paired vessel draws within split after averaging training seeds and failure tapes",
+  "stability": "Require a positive lower 95% paired bound for both primary metrics against every primary comparator and no direction reversal across the two budgets and three 2026 holdouts at 20% failures. Historical data and different failure rates are stress tests."
+}
