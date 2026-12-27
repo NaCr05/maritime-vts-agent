@@ -1,0 +1,42 @@
+{
+  "train": {
+    "season": "january",
+    "region": "east_gulf",
+    "candidates": 6241,
+    "available": 6241,
+    "selected": 2400,
+    "observed_minutes": 111736
+  },
+  "validation": {
+    "season": "january",
+    "region": "east_gulf",
+    "candidates": 6241,
+    "available": 3841,
+    "selected": 500,
+    "observed_minutes": 23208
+  },
+  "winter": {
+    "season": "january",
+    "region": "east_gulf",
+    "candidates": 6241,
+    "available": 3341,
+    "selected": 700,
+    "observed_minutes": 32179
+  },
+  "pacific": {
+    "season": "january",
+    "region": "pacific",
+    "candidates": 1866,
+    "available": 1866,
+    "selected": 700,
+    "observed_minutes": 32594
+  },
+  "summer": {
+    "season": "june",
+    "region": "east_gulf",
+    "candidates": 9606,
+    "available": 7686,
+    "selected": 700,
+    "observed_minutes": 27767
+  }
+}
