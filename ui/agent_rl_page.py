@@ -5,6 +5,7 @@ from src.agent_rl.data import load_cases
 from src.agent_rl.env import WindowEnv
 from src.agent_rl.policies import QueryPolicies, by_order, train_q_learning
 from src.agent_rl.rollout import rollout
+from ui.hybrid_page import render_hybrid
 from ui.multitool_page import render_multitool
 
 
@@ -57,7 +58,11 @@ def _evidence_strip(state):
 
 
 def render_agent_rl_page(loader):
-    environment = st.radio("实验环境", ["低速占比选段", "多工具决策"], horizontal=True, key="rl_environment")
+    environment = st.radio("实验环境", ["低速占比选段", "多工具决策", "Hybrid 长程决策"],
+                           horizontal=True, key="rl_environment")
+    if environment == "Hybrid 长程决策":
+        render_hybrid()
+        return
     if environment == "多工具决策":
         render_multitool(loader)
         return
