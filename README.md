@@ -18,6 +18,14 @@ Built around **100 vessels and 131,907 CSV records**, this project connects loca
 
 ## Offline Agentic RL
 
+### Hybrid Agent and long investigations
+
+Open **AIS 轨迹分析 → Agentic RL 回放 → Hybrid 长程决策** to inspect four held-out cases. Step through paid scans, row checks, simulated failures and recovery. The controller starts with adaptive k-NN and can hand off to supervised ranking, fitted Q or tabular Q-learning based on the evidence so far.
+
+On 271 short questions solvable with one tool type at budget 3, Hybrid and adaptive k-NN certified the same **242** answers. Hybrid used slightly more credit. On 129 dual investigations at budget 12, splitting the work into two stages raised Hybrid from **99.2 to 111.4** certified answers on average over five seeds. Removing both RL experts still yielded **111**. The small additional gain reversed on the 2020 holdout. The evidence favors task decomposition, with the contribution from RL still uncertain.
+
+See the [experiment guide and CPU commands](docs/hybrid/README.md), [paired comparisons](docs/hybrid/paired.csv), [failure sensitivity](docs/hybrid/stress.csv) and [data audit](docs/hybrid/coverage.csv). The 1,084 questions reuse 129 vessel-months. All long tasks are retrospective and tool costs are simulated.
+
 ### Choosing among tools
 
 The [multi-tool benchmark](docs/multitool/README.md) uses 439 questions about anomalies, voyage gaps, vessel pairs and simulated report conflicts. An agent can buy a summary, request specific rows, switch tools or stop. Each answer needs a proof from the returned evidence. Run it on CPU with the bundled CSVs.
