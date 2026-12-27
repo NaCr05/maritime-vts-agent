@@ -13,8 +13,8 @@ import pandas as pd
 from openai import OpenAI
 
 from src.ais_loader import AISLoader
-from src.agent_contract import is_concept, requested_months, tool_schemas, utc_timestamp, validate_arguments
-from src.vector_store import requested_vessels
+from src.agent_contract import is_concept, tool_schemas, utc_timestamp, validate_arguments
+from src.agent_evidence import grounded_answer
 from src.ais_query import AISQuery
 from src.config import LLM_API_KEY, LLM_BASE_URL, LLM_MODEL
 from src.stay_point_detection import detect_anchor_clusters
@@ -33,6 +33,8 @@ SYSTEM_PROMPT = """你是一个 VTS 海事 AIS 数据查询助手，只能基于
 6. 简明扼要，必要时可用列表展示。
 7. 指定年月的摘要、对比、排名、停泊、聚类、航次分析必须同时传 year 和 month。
    月度航次只统计月内观测到的部分。不要用全期数据回答月度问题。
+8. 多船多月问题中，按提问中对应的船号和月份分别查询。只在要求所有组合时交叉查询。
+   查询点数或统计摘要时优先使用 vessel_summary 或 compare_vessels。
 
 【工具使用指南】
 - list_vessels：列出船只概要（最多100条）
@@ -568,6 +570,7 @@ class AISAgent:
                 "year": year,
                 "month": month,
                 "report_text": "\n".join(report),
+                "total_points": len(df),
                 "top_distance": top_distance.to_dict(orient="records"),
                 "top_speed": top_speed.to_dict(orient="records"),
             }
@@ -603,10 +606,7 @@ class AISAgent:
             if m.get("role") in {"user", "assistant"} and isinstance(m.get("content"), str)
         )
         messages.append({"role": "user", "content": question})
-        targets = set(requested_vessels(question, [v["vessel_id"] for v in self.ais_loader.registry]))
-        months = requested_months(question)
-        covered = set()
-        monthly_evidence = {}
+        known = {v["vessel_id"] for v in self.ais_loader.registry}
         successful = False
         prompted = False
         for _ in range(5):
@@ -620,10 +620,11 @@ class AISAgent:
             except Exception:
                 return failed()
             if not calls:
-                scoped = all(month in monthly_evidence and targets <= monthly_evidence[month]
-                             for month in months)
-                if successful and scoped and targets <= covered and content:
-                    return finish("data", content)
+                if successful and content:
+                    grounded = grounded_answer(question, known, log, content)
+                    if grounded is not None:
+                        answer, evidence = grounded
+                        return {**finish("data", answer), "evidence": evidence}
                 if prompted or log:
                     break
                 prompted = True
@@ -661,16 +662,6 @@ class AISAgent:
                     return finish("concept", result["answer"])
                 if "error" in result:
                     successful = False
-                else:
-                    ids = set(args.get("vessel_ids", [])) | set(result.get("vessel_ids", []))
-                    if "vessel_id" in args:
-                        ids.add(args["vessel_id"])
-                    for collection in ("vessels", "ranking", "top_distance", "top_speed"):
-                        ids.update(v["vessel_id"] for v in result.get(collection, []))
-                    covered.update(ids)
-                    if "year" in args:
-                        month = (args["year"], args["month"])
-                        monthly_evidence.setdefault(month, set()).update(ids)
                 messages.append({
                     "role": "tool", "name": name, "tool_call_id": call.id,
                     "content": json.dumps(result, ensure_ascii=False, allow_nan=False),

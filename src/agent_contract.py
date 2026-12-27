@@ -11,8 +11,15 @@ _MONTH = re.compile(
 )
 
 
+def month_mentions(question: str):
+    """Keep offsets and repeated months for pairing with vessel mentions."""
+    for match in _MONTH.finditer(question):
+        year, zh, numeric = match.groups()
+        yield match.start(), (int(year), int(zh or numeric))
+
+
 def requested_months(question: str) -> set[tuple[int, int]]:
-    return {(int(year), int(zh or numeric)) for year, zh, numeric in _MONTH.findall(question)}
+    return {value for _, value in month_mentions(question)}
 
 
 def tool_schemas(tools):

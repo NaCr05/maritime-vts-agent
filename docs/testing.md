@@ -13,6 +13,7 @@ python -m pytest tests -q
 - All 13 tools have a successful, JSON-serializable case. Scripted model responses exercise invalid arguments, missing evidence, retry, provider errors and concept answers. Exact vessel-ID retrieval tests include mixed Chinese and numbers.
 
 - Tests replace outdated vessel files in memory, check history boundaries after reload, and withhold answers based on the wrong month. For vessel `18330` the November 2020 count is 74 of 1,880 total observations.
+- [Evidence regressions](../tests/test_agent_evidence.py) exercise correct and deliberately inflated counts across all 129 observed vessel-months. They reverse tool order for all 8,256 pairs and check the cited values against grouped CSV counts. A missing field, a mismatched month, or an incomplete matrix must withhold a scalar answer. The suite uses scripted replies, including deliberately false ones, to test the release logic.
 
 The tests send no live model requests. They do not measure model accuracy, embedding quality, map tile availability or first-time semantic model installation. Install `requirements.txt` to exercise the semantic path separately.
 

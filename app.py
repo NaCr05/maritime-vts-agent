@@ -1670,6 +1670,7 @@ def main():
                     "数据集整体概况是怎样的？",
                     "数据里最快的速度记录是多少节？",
                     "船 18330 的统计摘要",
+                    "船 18330 在 2020-11、船 18331 在 2019-08 各有多少个轨迹点？",
                     "2020年10月有哪些船活跃？",
                     "停泊率超过50%的船有哪些？",
                     "航行时间最长的船是哪艘？",
@@ -1709,6 +1710,11 @@ def main():
                     # 展示 AI 最终回答
                     st.markdown("### 🤖 AI 回答")
                     st.markdown(result["answer"])
+                    if result.get("evidence"):
+                        sources = sorted({item["call"] for item in result["evidence"]})
+                        st.caption("数值根据工具结果生成，来源为调用 " + "、".join(map(str, sources)))
+                    elif result.get("status") == "data":
+                        st.caption("模型生成的分析，请对照下方工具记录核实。")
 
                     # 展示工具调用细节
                     if result.get("tool_calls"):

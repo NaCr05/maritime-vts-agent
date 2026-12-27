@@ -55,9 +55,9 @@ This asks for the statistical summary of vessel `18330`. One representative rout
 
 Expand **查看 AI 调用的工具** to inspect the chosen tool, its arguments and a preview of its result. Maps and full document downloads live on the separate analysis pages.
 
-The Agent offers **13 tools** and allows five model turns. It validates parameters before a query, retries a missing call once and withholds an answer when the last tool round failed or explicit vessel IDs lack coverage. Only definition questions may use `direct_answer`. Review the tool log for numeric claims. Tool success alone cannot guarantee that a model interpreted every field correctly.
+The Agent offers **13 tools** and allows five model turns. It validates parameters, retries a missing call once and withholds answers after a failed final tool round. Only definition questions may use `direct_answer`. Monthly tools take both `year` and `month` and use samples inside the month, including partial voyages.
 
-For monthly comparisons, summaries, rankings, low-speed points, clusters and voyages, the tools accept `year` and `month` together. Only samples inside that month count, including partial voyages. For explicit calendar months such as `2020-11` the agent requires results for those months and the requested IDs. These checks cannot validate every factual claim in free-form text.
+For explicit pairs such as *vessel 18330 in 2020-11 and vessel 18331 in 2019-08*, the agent checks those two scopes in order. Independent lists of vessels and months require every combination. For recognized scalar requests such as track point counts, mean speed and low-speed sample counts, [the verifier](src/agent_evidence.py) renders tool values and returns the source call number in `evidence`. A valid call without the requested metric is insufficient. Open-ended analyses and rankings still need manual review against the tool log.
 
 ## Quick start
 

@@ -10,13 +10,13 @@ from src.document_loader import DocumentChunk
 
 # A Chinese word adjacent to a number is not a regex word boundary.
 # Bare four-digit years are dates unless known or explicitly labelled as a vessel.
-_NUMBER = re.compile(r"(?<![\d.])(\d{1,9})(?![\d.])")
+_NUMBER = re.compile(r"(?<![\d.])(\d{1,9})(?!\d|\.\d)")
 _LABEL = re.compile(r"(?:船(?:只|号)?|vessel|ship|mmsi|\bid)\s*[:：#]?\s*$", re.I)
 
 
-def requested_vessels(text: str, known=()) -> list[int]:
+def vessel_mentions(text: str, known=()):
+    """Yield offsets and IDs so paired questions retain their original order."""
     known = set(known)
-    ids = {}
     for match in _NUMBER.finditer(text or ""):
         number = match.group()
         vid = int(number)
@@ -25,8 +25,11 @@ def requested_vessels(text: str, known=()) -> list[int]:
             continue
         if not labelled and re.match(r"年|月|日|个|条|点|海里|小时|节", text[match.end():]):
             continue
-        ids[vid] = None
-    return list(ids)
+        yield match.start(), vid
+
+
+def requested_vessels(text: str, known=()) -> list[int]:
+    return list(dict.fromkeys(vid for _, vid in vessel_mentions(text, known)))
 
 
 class SimpleVectorStore:
