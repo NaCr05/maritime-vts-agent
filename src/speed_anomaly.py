@@ -59,6 +59,8 @@ def detect_by_vessel(
     min_n: int = 5,
     stop_threshold: float = 0.5,
     min_stop_run: int = 3,
+    *,
+    include_source_index: bool = False,
 ) -> pd.DataFrame:
     """按船单独计算 μ、σ，做 Z-Score 异常检测。
 
@@ -68,6 +70,7 @@ def detect_by_vessel(
         min_n: 至少需要 N 条有效（非停泊）记录，否则跳过该船
         stop_threshold: 小于该速度视为停泊
         min_stop_run: 连续多少条停泊才切除
+        include_source_index: 保留输入行的索引，便于区分同一时间的不同记录
 
     Returns:
         DataFrame，列：vessel_id, time, lat, lon, sog, z_score,
@@ -77,7 +80,7 @@ def detect_by_vessel(
     rows: list[dict] = []
 
     for vid, vdf in all_traj.groupby("vessel_id", sort=False):
-        vdf = vdf.sort_values("time").copy()
+        vdf = vdf.sort_values("time", kind="stable").copy()
         if len(vdf) < 2:
             continue
 
@@ -109,13 +112,15 @@ def detect_by_vessel(
         anomaly_df["anomaly_type"] = np.where(
             anomaly_df["sog"] > mean, "过高", "过低"
         )
+        if include_source_index:
+            anomaly_df["source_index"] = anomaly_df.index
         rows.append(anomaly_df)
 
     if not rows:
         return pd.DataFrame(columns=[
             "vessel_id", "time", "lat", "lon", "sog",
             "z_score", "sog_mean", "sog_std", "anomaly_type",
-        ])
+        ] + (["source_index"] if include_source_index else []))
 
     out = pd.concat(rows, ignore_index=True)
     out = out.sort_values(["vessel_id", "time"]).reset_index(drop=True)

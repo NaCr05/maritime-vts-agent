@@ -122,7 +122,7 @@ def _segment_single_vessel(
         return []
 
     vdf["time"] = pd.to_datetime(vdf["time"])
-    vdf = vdf.sort_values("time").reset_index(drop=True)
+    vdf = vdf.sort_values("time", kind="stable").reset_index(drop=True)
     vdf["is_stop"] = vdf["sog"] < stop_threshold
     vdf["state_block"] = (vdf["is_stop"] != vdf["is_stop"].shift()).cumsum()
 
