@@ -1,0 +1,447 @@
+[
+  {
+    "case_id": "s02901",
+    "split": "winter",
+    "task": "slow",
+    "scenario": "nominal",
+    "policy": "rl",
+    "seed": 11,
+    "tape": 29,
+    "target": false,
+    "loss": 0.13,
+    "steps": [
+      {
+        "tick": 0,
+        "bulletin": "moving",
+        "detail": null,
+        "remaining": 2,
+        "action": "wait",
+        "cost": 0.02
+      },
+      {
+        "tick": 1,
+        "bulletin": "moving",
+        "detail": null,
+        "remaining": 2,
+        "action": "wait",
+        "cost": 0.02
+      },
+      {
+        "tick": 2,
+        "bulletin": "moving",
+        "detail": null,
+        "remaining": 2,
+        "action": "wait",
+        "cost": 0.02
+      },
+      {
+        "tick": 3,
+        "bulletin": "moving",
+        "detail": null,
+        "remaining": 2,
+        "action": "wait",
+        "cost": 0.02
+      },
+      {
+        "tick": 4,
+        "bulletin": "moving",
+        "detail": null,
+        "remaining": 2,
+        "action": "wait",
+        "cost": 0.02
+      },
+      {
+        "tick": 5,
+        "bulletin": "moving",
+        "detail": null,
+        "remaining": 2,
+        "action": "query",
+        "cost": 0.03
+      },
+      {
+        "tick": 5,
+        "bulletin": "moving",
+        "detail": "failed",
+        "remaining": 1,
+        "action": "clear",
+        "cost": 0.0
+      }
+    ],
+    "report_minutes": 6,
+    "slow_minutes": 0
+  },
+  {
+    "case_id": "s02906",
+    "split": "winter",
+    "task": "slow",
+    "scenario": "nominal",
+    "policy": "rl",
+    "seed": 11,
+    "tape": 29,
+    "target": true,
+    "loss": 0.09,
+    "steps": [
+      {
+        "tick": 0,
+        "bulletin": "moving",
+        "detail": null,
+        "remaining": 2,
+        "action": "wait",
+        "cost": 0.02
+      },
+      {
+        "tick": 1,
+        "bulletin": "below3",
+        "detail": null,
+        "remaining": 2,
+        "action": "query",
+        "cost": 0.03
+      },
+      {
+        "tick": 1,
+        "bulletin": "below3",
+        "detail": {
+          "reports": 3,
+          "low": 3,
+          "last": 0,
+          "silence": 1
+        },
+        "remaining": 1,
+        "action": "alert",
+        "cost": 0.0
+      }
+    ],
+    "report_minutes": 7,
+    "slow_minutes": 7
+  },
+  {
+    "case_id": "s02913",
+    "split": "winter",
+    "task": "slow",
+    "scenario": "nominal",
+    "policy": "rl",
+    "seed": 11,
+    "tape": 29,
+    "target": false,
+    "loss": 1.16,
+    "steps": [
+      {
+        "tick": 0,
+        "bulletin": "below3",
+        "detail": null,
+        "remaining": 2,
+        "action": "wait",
+        "cost": 0.02
+      },
+      {
+        "tick": 1,
+        "bulletin": "below3",
+        "detail": null,
+        "remaining": 2,
+        "action": "query",
+        "cost": 0.03
+      },
+      {
+        "tick": 1,
+        "bulletin": "below3",
+        "detail": {
+          "reports": 6,
+          "low": 0,
+          "last": 2,
+          "silence": 0
+        },
+        "remaining": 1,
+        "action": "wait",
+        "cost": 0.02
+      },
+      {
+        "tick": 2,
+        "bulletin": "below3",
+        "detail": null,
+        "remaining": 1,
+        "action": "query",
+        "cost": 0.03
+      },
+      {
+        "tick": 2,
+        "bulletin": "below3",
+        "detail": {
+          "reports": 4,
+          "low": 0,
+          "last": 2,
+          "silence": 1
+        },
+        "remaining": 0,
+        "action": "wait",
+        "cost": 0.02
+      },
+      {
+        "tick": 3,
+        "bulletin": "below3",
+        "detail": null,
+        "remaining": 0,
+        "action": "wait",
+        "cost": 0.02
+      },
+      {
+        "tick": 4,
+        "bulletin": "below3",
+        "detail": null,
+        "remaining": 0,
+        "action": "wait",
+        "cost": 0.02
+      },
+      {
+        "tick": 5,
+        "bulletin": "below3",
+        "detail": null,
+        "remaining": 0,
+        "action": "alert",
+        "cost": 0.0
+      }
+    ],
+    "report_minutes": 14,
+    "slow_minutes": 0
+  },
+  {
+    "case_id": "s02901",
+    "split": "winter",
+    "task": "sparse",
+    "scenario": "nominal",
+    "policy": "rl",
+    "seed": 11,
+    "tape": 29,
+    "target": false,
+    "loss": 0.11,
+    "steps": [
+      {
+        "tick": 0,
+        "bulletin": "moving",
+        "detail": null,
+        "remaining": 2,
+        "action": "wait",
+        "cost": 0.02
+      },
+      {
+        "tick": 1,
+        "bulletin": "moving",
+        "detail": null,
+        "remaining": 2,
+        "action": "query",
+        "cost": 0.03
+      },
+      {
+        "tick": 1,
+        "bulletin": "moving",
+        "detail": {
+          "reports": 4,
+          "low": 0,
+          "last": 3,
+          "silence": 1
+        },
+        "remaining": 1,
+        "action": "wait",
+        "cost": 0.02
+      },
+      {
+        "tick": 2,
+        "bulletin": "moving",
+        "detail": null,
+        "remaining": 1,
+        "action": "wait",
+        "cost": 0.02
+      },
+      {
+        "tick": 3,
+        "bulletin": "moving",
+        "detail": null,
+        "remaining": 1,
+        "action": "wait",
+        "cost": 0.02
+      },
+      {
+        "tick": 4,
+        "bulletin": "moving",
+        "detail": null,
+        "remaining": 1,
+        "action": "clear",
+        "cost": 0.0
+      }
+    ],
+    "report_minutes": 6,
+    "slow_minutes": 0
+  },
+  {
+    "case_id": "s02904",
+    "split": "winter",
+    "task": "sparse",
+    "scenario": "nominal",
+    "policy": "rl",
+    "seed": 11,
+    "tape": 29,
+    "target": false,
+    "loss": 0.16,
+    "steps": [
+      {
+        "tick": 0,
+        "bulletin": "moving",
+        "detail": null,
+        "remaining": 2,
+        "action": "wait",
+        "cost": 0.02
+      },
+      {
+        "tick": 1,
+        "bulletin": "moving",
+        "detail": null,
+        "remaining": 2,
+        "action": "query",
+        "cost": 0.03
+      },
+      {
+        "tick": 1,
+        "bulletin": "moving",
+        "detail": {
+          "reports": 9,
+          "low": 0,
+          "last": 2,
+          "silence": 0
+        },
+        "remaining": 1,
+        "action": "wait",
+        "cost": 0.02
+      },
+      {
+        "tick": 2,
+        "bulletin": "moving",
+        "detail": null,
+        "remaining": 1,
+        "action": "query",
+        "cost": 0.03
+      },
+      {
+        "tick": 2,
+        "bulletin": "moving",
+        "detail": "failed",
+        "remaining": 0,
+        "action": "wait",
+        "cost": 0.02
+      },
+      {
+        "tick": 3,
+        "bulletin": "moving",
+        "detail": null,
+        "remaining": 0,
+        "action": "wait",
+        "cost": 0.02
+      },
+      {
+        "tick": 4,
+        "bulletin": "moving",
+        "detail": null,
+        "remaining": 0,
+        "action": "wait",
+        "cost": 0.02
+      },
+      {
+        "tick": 5,
+        "bulletin": "moving",
+        "detail": null,
+        "remaining": 0,
+        "action": "clear",
+        "cost": 0.0
+      }
+    ],
+    "report_minutes": 16,
+    "slow_minutes": 13
+  },
+  {
+    "case_id": "s02950",
+    "split": "winter",
+    "task": "sparse",
+    "scenario": "nominal",
+    "policy": "rl",
+    "seed": 11,
+    "tape": 29,
+    "target": true,
+    "loss": 4.36,
+    "steps": [
+      {
+        "tick": 0,
+        "bulletin": "moving",
+        "detail": null,
+        "remaining": 2,
+        "action": "wait",
+        "cost": 0.02
+      },
+      {
+        "tick": 1,
+        "bulletin": "moving",
+        "detail": null,
+        "remaining": 2,
+        "action": "query",
+        "cost": 0.03
+      },
+      {
+        "tick": 1,
+        "bulletin": "moving",
+        "detail": {
+          "reports": 1,
+          "low": 0,
+          "last": 3,
+          "silence": 9
+        },
+        "remaining": 1,
+        "action": "wait",
+        "cost": 0.02
+      },
+      {
+        "tick": 2,
+        "bulletin": "below3",
+        "detail": null,
+        "remaining": 1,
+        "action": "query",
+        "cost": 0.03
+      },
+      {
+        "tick": 2,
+        "bulletin": "below3",
+        "detail": {
+          "reports": 3,
+          "low": 3,
+          "last": 0,
+          "silence": 1
+        },
+        "remaining": 0,
+        "action": "wait",
+        "cost": 0.02
+      },
+      {
+        "tick": 3,
+        "bulletin": "moving",
+        "detail": null,
+        "remaining": 0,
+        "action": "wait",
+        "cost": 0.02
+      },
+      {
+        "tick": 4,
+        "bulletin": "moving",
+        "detail": null,
+        "remaining": 0,
+        "action": "wait",
+        "cost": 0.02
+      },
+      {
+        "tick": 5,
+        "bulletin": "moving",
+        "detail": null,
+        "remaining": 0,
+        "action": "clear",
+        "cost": 0.0
+      }
+    ],
+    "report_minutes": 2,
+    "slow_minutes": 0
+  }
+]

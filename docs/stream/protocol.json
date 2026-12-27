@@ -1,0 +1,182 @@
+{
+  "seeds": [
+    11,
+    23,
+    37,
+    47,
+    61
+  ],
+  "schedules": {
+    "nominal": [
+      29,
+      53,
+      83
+    ],
+    "outage": [
+      29
+    ],
+    "high_risk": [
+      29
+    ]
+  },
+  "draws": 10000,
+  "neighbors": 40,
+  "prices": {
+    "nominal": {
+      "query": 30,
+      "wait": 20,
+      "miss": 4000,
+      "delay": 40,
+      "failure": 15
+    },
+    "outage": {
+      "query": 90,
+      "wait": 20,
+      "miss": 4000,
+      "delay": 40,
+      "failure": 45
+    },
+    "high_risk": {
+      "query": 30,
+      "wait": 20,
+      "miss": 8000,
+      "delay": 80,
+      "failure": 15
+    }
+  },
+  "policies": [
+    "immediate",
+    "deadline",
+    "fixed",
+    "adaptive_sl",
+    "one_step",
+    "rl",
+    "no_wait",
+    "no_query",
+    "no_early"
+  ],
+  "settings": [
+    {
+      "task": "slow",
+      "seed": 11,
+      "fixed": [
+        5,
+        true
+      ],
+      "adaptive_sl": [
+        400,
+        5
+      ]
+    },
+    {
+      "task": "slow",
+      "seed": 23,
+      "fixed": [
+        5,
+        true
+      ],
+      "adaptive_sl": [
+        400,
+        5
+      ]
+    },
+    {
+      "task": "slow",
+      "seed": 37,
+      "fixed": [
+        5,
+        true
+      ],
+      "adaptive_sl": [
+        400,
+        5
+      ]
+    },
+    {
+      "task": "slow",
+      "seed": 47,
+      "fixed": [
+        5,
+        true
+      ],
+      "adaptive_sl": [
+        400,
+        5
+      ]
+    },
+    {
+      "task": "slow",
+      "seed": 61,
+      "fixed": [
+        5,
+        true
+      ],
+      "adaptive_sl": [
+        400,
+        5
+      ]
+    },
+    {
+      "task": "sparse",
+      "seed": 11,
+      "fixed": [
+        5,
+        true
+      ],
+      "adaptive_sl": [
+        100,
+        5
+      ]
+    },
+    {
+      "task": "sparse",
+      "seed": 23,
+      "fixed": [
+        5,
+        true
+      ],
+      "adaptive_sl": [
+        100,
+        5
+      ]
+    },
+    {
+      "task": "sparse",
+      "seed": 37,
+      "fixed": [
+        5,
+        true
+      ],
+      "adaptive_sl": [
+        100,
+        5
+      ]
+    },
+    {
+      "task": "sparse",
+      "seed": 47,
+      "fixed": [
+        5,
+        true
+      ],
+      "adaptive_sl": [
+        100,
+        5
+      ]
+    },
+    {
+      "task": "sparse",
+      "seed": 61,
+      "fixed": [
+        5,
+        true
+      ],
+      "adaptive_sl": [
+        100,
+        5
+      ]
+    }
+  ],
+  "primary": "summer / slow / nominal vs adaptive_sl and one_step",
+  "stability": "Positive lower 95% bounds and all run means favorable against both comparators across both tasks and all three nominal holdouts"
+}
