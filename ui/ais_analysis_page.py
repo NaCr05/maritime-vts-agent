@@ -13,6 +13,7 @@ AIS_ANALYSIS_TABS = [
     "📄 月度报告",
     "🛡️ 地理围栏",
     "自然语言查询",
+    "Agentic RL 回放",
 ]
 
 

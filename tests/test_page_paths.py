@@ -116,6 +116,26 @@ def test_replay_cross_month_and_empty_filter():
     assert not any(m.label == '数据点数' for m in app.metric)
 
 
+def test_offline_policy_replay_and_manual_queries():
+    app = start_page("Agentic RL 回放")
+    assert any("216" in item.value and "211" in item.value for item in app.success)
+    app.slider("rl_step_18335 · 2019-04_3_Fitted Q").set_value(0).run()
+    assert not any("216" in item.value for item in app.success)
+    assert any("下一步" in item.value for item in app.info)
+    app.selectbox("rl_mode").select("按时间顺序").run()
+    assert any("202 至 287" in item.value for item in app.info)
+    app.selectbox("rl_case").select("18334 · 2017-12").run()
+    app.selectbox("rl_budget").select(2).run()
+    assert any("328 至 1547" in item.value for item in app.info)
+    app.selectbox("rl_mode").select("手动选段").run()
+    app.multiselect("rl_manual_2").set_value([3, 5]).run()
+    assert any("1513" in item.value and "不足一半" in item.value for item in app.success)
+    for label in ("近邻一次规划", "近邻重规划", "监督式排序", "表格 Q-learning"):
+        app.selectbox("rl_mode").select(label).run()
+        assert not app.exception and not app.error
+    assert "messages" not in app.session_state or not app.session_state["messages"]
+
+
 def test_options_invalidate_stale_report():
     app = start_page('📄 月度报告', direct=True)
     app.button('generate_monthly_report').click().run()

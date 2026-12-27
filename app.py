@@ -48,6 +48,7 @@ from src.stay_point_detection import detect_anchor_clusters, summarize_anchor_cl
 from src.voyage_segmentation import segment_voyages_for_ids, summarize_voyages
 from src.report_exporter import markdown_to_docx_bytes, markdown_to_pdf_bytes
 from ui.ais_analysis_page import render_ais_analysis_nav
+from ui.agent_rl_page import render_agent_rl_page
 from ui.rag_page import render_rag_page
 from ui.report_page import render_monthly_report_page
 from ui.fence_page import render_fence_page
@@ -429,6 +430,9 @@ def main():
             st.error("AIS 数据加载失败，请检查 dataset/ 文件夹。")
         else:
             active_ais_tab = render_ais_analysis_nav()
+
+            if active_ais_tab == "Agentic RL 回放":
+                render_agent_rl_page(ais_loader)
 
             # ---- 轨迹地图可视化 ----
             if active_ais_tab == "🗺️ 轨迹地图可视化":
