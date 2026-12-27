@@ -1,0 +1,24 @@
+{
+  "goals": [
+    "short",
+    "repeat",
+    "count",
+    "joint",
+    "staged"
+  ],
+  "splits": [
+    "grouped",
+    "2020"
+  ],
+  "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "short_episodes": 2000,
+  "long_episodes": 500,
+  "tape_seed": 17,
+  "failure": 0.2
+}
