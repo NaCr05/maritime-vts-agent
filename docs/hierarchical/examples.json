@@ -1,0 +1,342 @@
+[
+  {
+    "split": "summer",
+    "budget": 12,
+    "failure": 0.2,
+    "tape": 29,
+    "vessel": "1444",
+    "policy": "hrl",
+    "seed": 0,
+    "certified": true,
+    "credits": 12,
+    "calls": 12,
+    "decision": "no/no",
+    "route": [
+      [
+        "voyage",
+        2,
+        [
+          6,
+          8
+        ]
+      ],
+      [
+        "voyage",
+        2,
+        [
+          9,
+          11
+        ]
+      ],
+      [
+        "voyage",
+        4,
+        [
+          7,
+          10,
+          7
+        ]
+      ],
+      [
+        "anomaly",
+        2,
+        [
+          2,
+          4
+        ]
+      ],
+      [
+        "joint",
+        3,
+        [
+          5,
+          0,
+          3
+        ]
+      ]
+    ]
+  },
+  {
+    "split": "summer",
+    "budget": 12,
+    "failure": 0.2,
+    "tape": 29,
+    "vessel": "1444",
+    "policy": "manager_sl",
+    "seed": 0,
+    "certified": false,
+    "credits": 12,
+    "calls": 12,
+    "decision": null,
+    "route": [
+      [
+        "anomaly",
+        2,
+        [
+          2,
+          4
+        ]
+      ],
+      [
+        "anomaly",
+        2,
+        [
+          1,
+          0
+        ]
+      ],
+      [
+        "anomaly",
+        6,
+        [
+          3,
+          5
+        ]
+      ],
+      [
+        "voyage",
+        2,
+        [
+          6,
+          8
+        ]
+      ],
+      [
+        "joint",
+        4,
+        [
+          7,
+          9,
+          7,
+          10
+        ]
+      ]
+    ]
+  },
+  {
+    "split": "summer",
+    "budget": 12,
+    "failure": 0.2,
+    "tape": 29,
+    "vessel": "1480",
+    "policy": "hrl",
+    "seed": 0,
+    "certified": false,
+    "credits": 12,
+    "calls": 12,
+    "decision": null,
+    "route": [
+      [
+        "voyage",
+        2,
+        [
+          6,
+          7
+        ]
+      ],
+      [
+        "voyage",
+        2,
+        [
+          6,
+          11
+        ]
+      ],
+      [
+        "voyage",
+        4,
+        [
+          8,
+          9,
+          10
+        ]
+      ],
+      [
+        "anomaly",
+        2,
+        [
+          2,
+          4
+        ]
+      ],
+      [
+        "joint",
+        3,
+        [
+          5,
+          0,
+          3
+        ]
+      ]
+    ]
+  },
+  {
+    "split": "summer",
+    "budget": 12,
+    "failure": 0.2,
+    "tape": 29,
+    "vessel": "1480",
+    "policy": "manager_sl",
+    "seed": 0,
+    "certified": true,
+    "credits": 12,
+    "calls": 12,
+    "decision": "no/no",
+    "route": [
+      [
+        "anomaly",
+        2,
+        [
+          2,
+          4
+        ]
+      ],
+      [
+        "anomaly",
+        2,
+        [
+          1,
+          0
+        ]
+      ],
+      [
+        "anomaly",
+        6,
+        [
+          3,
+          5
+        ]
+      ],
+      [
+        "voyage",
+        2,
+        [
+          6,
+          7
+        ]
+      ],
+      [
+        "joint",
+        4,
+        [
+          11,
+          8,
+          9,
+          10
+        ]
+      ]
+    ]
+  },
+  {
+    "split": "summer",
+    "budget": 12,
+    "failure": 0.2,
+    "tape": 29,
+    "vessel": "1323",
+    "policy": "hrl",
+    "seed": 0,
+    "certified": true,
+    "credits": 11,
+    "calls": 11,
+    "decision": "no/no",
+    "route": [
+      [
+        "voyage",
+        2,
+        [
+          6,
+          8
+        ]
+      ],
+      [
+        "voyage",
+        4,
+        [
+          10,
+          11,
+          9
+        ]
+      ],
+      [
+        "anomaly",
+        2,
+        [
+          2,
+          4
+        ]
+      ],
+      [
+        "anomaly",
+        2,
+        [
+          1,
+          0
+        ]
+      ],
+      [
+        "joint",
+        3,
+        [
+          3,
+          5
+        ]
+      ]
+    ]
+  },
+  {
+    "split": "summer",
+    "budget": 12,
+    "failure": 0.2,
+    "tape": 29,
+    "vessel": "1323",
+    "policy": "manager_sl",
+    "seed": 0,
+    "certified": true,
+    "credits": 11,
+    "calls": 11,
+    "decision": "no/no",
+    "route": [
+      [
+        "anomaly",
+        2,
+        [
+          2,
+          4
+        ]
+      ],
+      [
+        "anomaly",
+        2,
+        [
+          1,
+          0
+        ]
+      ],
+      [
+        "anomaly",
+        6,
+        [
+          3,
+          5
+        ]
+      ],
+      [
+        "voyage",
+        2,
+        [
+          6,
+          8
+        ]
+      ],
+      [
+        "joint",
+        4,
+        [
+          7,
+          9,
+          10
+        ]
+      ]
+    ]
+  }
+]
