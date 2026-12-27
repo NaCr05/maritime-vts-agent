@@ -14,9 +14,26 @@ Built around **100 vessels and 131,907 CSV records**, this project connects loca
 | Ask about a vessel or month | AIS 轨迹分析 → 自然语言查询 | Text answer with an expandable tool-call log | Required |
 | Ask about VTS, AIS or maritime concepts | 海事知识库问答 | Retrieved passages, with optional LLM generation | Optional for retrieval |
 | Compile a monthly activity report | AIS 轨迹分析 → 月度报告 | Monthly statistics and Markdown / Word / PDF downloads | Not required |
-| Test a query policy | AIS 轨迹分析 → Agentic RL 回放 | Inspect evidence, replay policies or choose windows manually | Not required |
+| Test a query policy | AIS 轨迹分析 → Agentic RL 回放 | Choose tools, replay evidence and compare six strategies on one question | Not required |
 
 ## Offline Agentic RL
+
+### Choosing among tools
+
+The [multi-tool benchmark](docs/multitool/README.md) uses 439 questions about anomalies, voyage gaps, vessel pairs and simulated report conflicts. An agent can buy a summary, request specific rows, switch tools or stop. Each answer needs a proof from the returned evidence. Run it on CPU with the bundled CSVs.
+
+With three credits and a fixed neighborhood size of 10, adaptive k-NN certified **300/439** questions. Tabular Q-learning averaged 290, fitted Q certified 288 and supervised ranking 286. Tuning neighborhood size within training folds put supervised ranking first at 297. The most consistent gain came from replanning after a tool response. See the [paired comparisons](docs/multitool/paired.csv) and [training-only tuning results](docs/multitool/inner-summary.csv).
+
+An exhaustive check identified **93 questions** that require switching tools under this budget. On that subset, tabular Q-learning averaged 65.2 certified answers, ahead of adaptive k-NN at 58 and supervised ranking at 56. We identified the subset after evaluation and withheld this information from all policies.
+
+Open **AIS 轨迹分析 → Agentic RL 回放 → 多工具决策** or run the example below with the dependencies installed.
+
+```sh
+python -m src.agent_rl.multitool demo --task anomaly --vessel 18393 --month 2019-09 --policy knn_replan
+python -m src.agent_rl.multitool benchmark
+```
+
+### Choosing time windows
 
 How should an agent spend two or three extra queries when it must prove its answer? The [experiment guide](docs/agent-rl.md) covers the simulator, disjoint vessel splits, baselines and [reproducible metrics](docs/agent-rl-summary.csv). With three extra queries, fitted Q, supervised ranking and adaptive k-NN each certified **114/129** vessel-months against 107 for chronological order. With two, chronological order led these methods at **65/129**. The experiment trains query selection on masked historical samples. It uses no LLM, API key or GPU.
 

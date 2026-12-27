@@ -1,5 +1,7 @@
 # Agentic RL · 先查哪一段，何时证据足够？
 
+本页记录五段选窗实验。有关异常、航次、双船和冲突报告的查询策略，见[多工具决策实验](multitool/README.md)。两套环境的预算含义不同。
+
 **结论取决于预算。** 每题多查三段，Fitted Q、近邻重规划、监督式排序各能证明 114/129 题，顺序查为 107 题。多查两段时，顺序查以 65 题领先这三种方法。当前结果支持在三段预算下根据观测重新选择窗口，无法证明 RL 优于监督学习。
 
 [Environment](../src/agent_rl/env.py) · [Policies](../src/agent_rl/policies.py) · [Evaluation](../src/agent_rl/benchmark.py) · [Results CSV](agent-rl-summary.csv) · [Tests](../tests/test_agent_rl.py)

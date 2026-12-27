@@ -8,6 +8,7 @@ python -m pytest tests -q
 ```
 
 - An independent CSV reader checks month-by-vessel counts and stopped points for all 40 sampled months. Synthetic data covers time offsets, file merges, invalid rows and crossing north.
+- [Multi-tool tests](../tests/test_multitool.py) independently reconstruct six event streams from CSV rows, compare 4,338 scoped calls with the training index and check that every reachable proof at budget three agrees with the full data. They also cover disjoint ships, the single-tool upper bound, replay and the 2020 split. The [experiment guide](multitool/README.md) explains how to regenerate the larger baseline runs.
 - AppTest exercises each main page and AIS section with the local TF-IDF index. The largest month passes through the full navigation and injected report callbacks. Tests parse Markdown, DOCX and PDF downloads and invalidate stale reports after an option changes.
 - Synthetic tracks cover separate geofence visits, multi-vessel stops and sub-minute voyage endpoints. The batch-based clustering implementation is compared to scikit-learn DBSCAN on four input settings.
 - All 13 tools have a successful, JSON-serializable case. Scripted model responses exercise invalid arguments, missing evidence, retry, provider errors and concept answers. Exact vessel-ID retrieval tests include mixed Chinese and numbers.
