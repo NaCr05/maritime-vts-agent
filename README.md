@@ -18,6 +18,12 @@ Built around **100 vessels and 131,907 CSV records**, this project connects loca
 
 ## Offline Agentic RL
 
+### Waiting for the next AIS report
+
+Open **AIS 轨迹分析 → Agentic RL 回放 → 动态 AIS 决策** to replay six forecasts. A policy can wait, buy a detailed observation or stop. The outcome arrives at minute 80. The [streaming benchmark](docs/stream/README.md) uses 5,000 distinct identifiers from a cleaned NOAA AIS mirror. Query failures, prices and risk penalties are simulated.
+
+On summer low-speed forecasts, multi-step fitted Q reduced mean loss from **0.7724** for one-step replanning to **0.4266**. Adaptive supervised stopping reached **0.4072** and a validation-selected fixed schedule reached **0.3910**. Waiting helped, but RL did not consistently outperform supervised stopping across tasks. See the [paired intervals](docs/stream/paired.csv), [method](docs/stream/METHOD.md) and [CPU reproduction commands](docs/stream/README.md#在-cpu-上复现).
+
 ### Learning when to split an investigation
 
 The [NOAA experiment](docs/hierarchical/README.md) adds **1,800 disjoint AIS identifiers** drawn from 2,961,362 observations. A semi-Markov manager can delegate both checks together or choose a subtask and a credit limit. The simulator returns unused credit to the manager. Open **AIS 轨迹分析 → Agentic RL 回放 → NOAA 分层决策** to compare a learned option policy with a supervised manager on the same evidence.
