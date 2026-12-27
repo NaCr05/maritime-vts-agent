@@ -334,7 +334,7 @@ def main():
         load_vector_store.clear()
         for key in ("monthly_report_payload", "anchor_clusters", "anchor_cluster_points",
                     "voyage_segments", "fence_violations", "fence_violation_segments",
-                    "last_ais_knowledge_result"):
+                    "last_ais_knowledge_result", "multi_task_cache"):
             st.session_state.pop(key, None)
         st.rerun()
 

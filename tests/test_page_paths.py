@@ -116,6 +116,39 @@ def test_replay_cross_month_and_empty_filter():
     assert not any(m.label == '数据点数' for m in app.metric)
 
 
+def test_multi_tool_replay_and_manual_selection():
+    app = start_page("Agentic RL 回放")
+    app.radio("rl_environment").set_value("多工具决策").run()
+    assert not app.exception and not app.error
+    assert any("0.94" in item.value for item in app.success)
+    app.toggle("multi_compare").set_value(True).run()
+    comparison = next(df.value for df in app.dataframe if "查询顺序" in df.value.columns)
+    assert len(comparison) == 6 and "Fitted Q" in set(comparison["策略"])
+    app.slider("multi_step_anomaly_18393 · 2019-09_3_近邻重规划").set_value(0).run()
+    assert any("下一步查询" in item.value for item in app.info)
+    assert not any("0.94" in item.value for item in app.success)
+    assert not any("查询顺序" in df.value.columns for df in app.dataframe)
+    app.selectbox("multi_mode").select("Fitted Q").run()
+    assert any("证据不足" in item.value for item in app.info)
+    app.selectbox("multi_task").select("航次判断").run()
+    assert any("0.94" in item.value for item in app.success)
+    app.selectbox("multi_task").select("双船比较").run()
+    assert any("18410" in item.value and "18422" in item.value for item in app.caption)
+    app.selectbox("multi_task").select("冲突核验").run()
+    assert any("两份都错" in item.value for item in app.success)
+    app.selectbox("multi_mode").select("手动选工具").run()
+    def latest():
+        return [s for s in app.selectbox if str(s.key).startswith("multi_action_")][-1]
+    latest().select("航次覆盖点 · 第 1 段明细　消耗 1").run()
+    latest().select("航次覆盖点 · 第 2 段明细　消耗 1").run()
+    assert not any("整月明细" in opt for opt in latest().options)
+    latest().select("低速点 · 分段计数　消耗 1").run()
+    assert not app.exception and not app.error
+    assert any("两份都错" in item.value for item in app.success)
+    app.radio("rl_environment").set_value("低速占比选段").run()
+    assert not app.exception and app.selectbox("rl_case").value == "18335 · 2019-04"
+
+
 def test_offline_policy_replay_and_manual_queries():
     app = start_page("Agentic RL 回放")
     assert any("216" in item.value and "211" in item.value for item in app.success)

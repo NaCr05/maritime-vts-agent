@@ -5,6 +5,7 @@ from src.agent_rl.data import load_cases
 from src.agent_rl.env import WindowEnv
 from src.agent_rl.policies import QueryPolicies, by_order, train_q_learning
 from src.agent_rl.rollout import rollout
+from ui.multitool_page import render_multitool
 
 
 def _evidence_strip(state):
@@ -56,6 +57,10 @@ def _evidence_strip(state):
 
 
 def render_agent_rl_page(loader):
+    environment = st.radio("实验环境", ["低速占比选段", "多工具决策"], horizontal=True, key="rl_environment")
+    if environment == "多工具决策":
+        render_multitool(loader)
+        return
     st.markdown("#### 低速采样点是否至少占全月的一半？")
     st.caption("每月按时间顺序分成五段，第一段免费。低速指航速低于 0.5 节，采样点占比不能直接换算成停泊时长。")
     try:
