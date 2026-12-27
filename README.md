@@ -18,6 +18,12 @@ Built around **100 vessels and 131,907 CSV records**, this project connects loca
 
 ## Offline Agentic RL
 
+### Learning when to split an investigation
+
+The [NOAA experiment](docs/hierarchical/README.md) adds **1,800 disjoint AIS identifiers** drawn from 2,961,362 observations. A semi-Markov manager can delegate both checks together or choose a subtask and a credit limit. The simulator returns unused credit to the manager. Open **AIS 轨迹分析 → Agentic RL 回放 → NOAA 分层决策** to compare a learned option policy with a supervised manager on the same evidence.
+
+On 240 unseen summer vessels at budget 12, hierarchical RL certified **79.08%**, the earlier staged Hybrid certified **79.06%** and flat fitted Q certified **80.28%**. Hierarchical RL did not consistently beat the baselines across budgets and regions. The [data note](docs/hierarchical/DATA.md) explains the official NOAA sample, the cleaned 2026 mirror, verification and limitations. Only derived evidence is distributed. The map and original demo still use their bundled CSVs.
+
 ### Hybrid Agent and long investigations
 
 Open **AIS 轨迹分析 → Agentic RL 回放 → Hybrid 长程决策** to inspect four held-out cases. Step through paid scans, row checks, simulated failures and recovery. The controller starts with adaptive k-NN and can hand off to supervised ranking, fitted Q or tabular Q-learning based on the evidence so far.
