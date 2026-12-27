@@ -14,6 +14,13 @@ Built around **100 vessels and 131,907 CSV records**, this project connects loca
 | Ask about a vessel or month | AIS 轨迹分析 → 自然语言查询 | Text answer with an expandable tool-call log | Required |
 | Ask about VTS, AIS or maritime concepts | 海事知识库问答 | Retrieved passages, with optional LLM generation | Optional for retrieval |
 | Compile a monthly activity report | AIS 轨迹分析 → 月度报告 | Monthly statistics and Markdown / Word / PDF downloads | Not required |
+| Test a query policy | AIS 轨迹分析 → Agentic RL 回放 | Inspect evidence, replay policies or choose windows manually | Not required |
+
+## Offline Agentic RL
+
+How should an agent spend two or three extra queries when it must prove its answer? The [experiment guide](docs/agent-rl.md) covers the simulator, disjoint vessel splits, baselines and [reproducible metrics](docs/agent-rl-summary.csv). With three extra queries, fitted Q, supervised ranking and adaptive k-NN each certified **114/129** vessel-months against 107 for chronological order. With two, chronological order led these methods at **65/129**. The experiment trains query selection on masked historical samples. It uses no LLM, API key or GPU.
+
+With the dependencies below installed, run `python -m src.agent_rl demo --vessel 18335 --month 2019-04 --budget 3` or open **AIS 轨迹分析 → Agentic RL 回放**.
 
 ## How the parts fit together
 
@@ -152,7 +159,7 @@ These checks do not validate live LLM responses, embedding quality or first-time
 
 ## Current limitations
 
-- No real-time AIS ingestion, multi-agent orchestration or quantitative answer-quality evaluation is included.
+- The controlled experiment measures query selection and evidence coverage. It does not evaluate a live LLM, real-time AIS ingestion or multi-agent orchestration.
 - Risk scores, geofences and anomaly settings are demo rules. They are not operational maritime decisions.
 
 ## License
