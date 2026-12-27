@@ -1,0 +1,34 @@
+{
+  "cleaned": {
+    "base": "https://huggingface.co/datasets/BigRatz/ais-2026-clean/resolve/1b24c8213765517918f8089015a19f05e36b11ba/clean/us/",
+    "files": {
+      "ais-2026-01-14.parquet": "deffb2195230e51b1481fdc4fc452ab13f8f4707c3753bc08395b400f4cefdde",
+      "ais-2026-01-15.parquet": "8c97f3ed594a8c330af42dbb81aa192e1c73157da4ad4bac339512ca10ba03a6",
+      "ais-2026-01-16.parquet": "127e402b99c089a3011b2a454eb54beb820e52ec51334f39f1a04d30f3ffd4e4",
+      "ais-2026-06-17.parquet": "f746083e77763f7ace99064975f64ff5ee7479862416106e5db2ca7103c15faa",
+      "ais-2026-06-18.parquet": "e694e51b81a059235726cf31125691968c3350a16dde5c32d2be2cd6889735b8",
+      "ais-2026-06-19.parquet": "661e8bdbdc543e6c608ada8f7fc84442245327ddf3ccba1efe94f9bedc2a4e54"
+    }
+  },
+  "official": {
+    "url": "https://ocmgeodatastor1.blob.core.windows.net/marinecadastre/ais2024/ais-2024-01-17.parquet",
+    "ranges": [
+      {
+        "name": "initial.range",
+        "bytes": [
+          0,
+          4640921
+        ],
+        "sha256": "8303d1930ead5673451c981d03aa697595e5639d86125bc9ea905e6de3af7ca1"
+      },
+      {
+        "name": "footer.range",
+        "bytes": [
+          213371446,
+          213502517
+        ],
+        "sha256": "93e10e72cb8baf9c1690c4fc1e7494791961857e6ac0b2c1e96b186a213dfe75"
+      }
+    ]
+  }
+}

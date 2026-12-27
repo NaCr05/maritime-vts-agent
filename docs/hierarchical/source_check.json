@@ -1,0 +1,70 @@
+{
+  "archive": "https://noaaocm.blob.core.windows.net/ais/csv2/csv2026/index.html",
+  "metadata": "https://www.fisheries.noaa.gov/inport/item/80362/full-list",
+  "mirror": "https://huggingface.co/datasets/BigRatz/ais-2026-clean/tree/1b24c8213765517918f8089015a19f05e36b11ba/clean/us",
+  "url_pattern": "https://noaaocm.blob.core.windows.net/ais/csv2/csv2026/ais-YYYY-MM-DD.csv.zst",
+  "results": {
+    "2026-01-14": {
+      "bytes": 150000,
+      "complete": 2470,
+      "numeric": 2255,
+      "unique_numeric": 2225,
+      "paired": 2156,
+      "values_agree": 2156,
+      "sha256": "dba94f741b89e0c1f29ec511f62cfed542d48ecd6372db77c3cf456a87780fce"
+    },
+    "2026-01-15": {
+      "bytes": 150000,
+      "complete": 3776,
+      "numeric": 3303,
+      "unique_numeric": 3245,
+      "paired": 3142,
+      "values_agree": 3142,
+      "sha256": "f6b0af6e0787608d6f97628eddb66bf1dea65819a48fcba85e5e7c84204dee65"
+    },
+    "2026-01-16": {
+      "bytes": 150000,
+      "complete": 3761,
+      "numeric": 3328,
+      "unique_numeric": 3236,
+      "paired": 3154,
+      "values_agree": 3154,
+      "sha256": "9422f7c870e5858ab04a0ac45b861296e6b01ae2b286cd4682130dab41f96a83"
+    },
+    "2026-06-17": {
+      "bytes": 150000,
+      "complete": 2496,
+      "numeric": 2234,
+      "unique_numeric": 2230,
+      "paired": 2160,
+      "values_agree": 2160,
+      "sha256": "1af5fe09550ea7506183c3c7f99bcb22e625dcf01e60d699ccae336c9286a98a"
+    },
+    "2026-06-18": {
+      "bytes": 150000,
+      "complete": 3773,
+      "numeric": 3333,
+      "unique_numeric": 3185,
+      "paired": 3014,
+      "values_agree": 3014,
+      "sha256": "cb55c0e12c7dd493bf00e7e41c43dfe278d420541ce4978b07ef854580f62e3c"
+    },
+    "2026-06-19": {
+      "bytes": 150000,
+      "complete": 2484,
+      "numeric": 2251,
+      "unique_numeric": 2225,
+      "paired": 2159,
+      "values_agree": 2159,
+      "sha256": "c609b81e5b7ea87abad5f3363388c96498c0e41546bb550cf54128fe8ecfdb86"
+    }
+  },
+  "totals": {
+    "bytes": 900000,
+    "complete": 18760,
+    "numeric": 16704,
+    "unique_numeric": 16346,
+    "paired": 15785,
+    "values_agree": 15785
+  }
+}

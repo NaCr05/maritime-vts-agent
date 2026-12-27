@@ -1,0 +1,33 @@
+[
+  {
+    "start": "2026-01-14",
+    "hours": 72,
+    "input_rows": 23500310,
+    "valid_rows": 23447332,
+    "eligible_before_draw": {
+      "worker": 4734,
+      "manager": 4254,
+      "validation": 4014,
+      "winter": 3894,
+      "pacific": 1168
+    }
+  },
+  {
+    "start": "2026-06-17",
+    "hours": 72,
+    "input_rows": 27018690,
+    "valid_rows": 26935832,
+    "eligible_before_draw": {
+      "summer": 5693
+    }
+  },
+  {
+    "start": "2024-01-17",
+    "hours": 3,
+    "input_rows": 1048576,
+    "valid_rows": 792996,
+    "eligible_before_draw": {
+      "historical": 1768
+    }
+  }
+]
