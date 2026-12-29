@@ -12,6 +12,7 @@ from ui.hybrid_page import render_hybrid
 from ui.multitool_page import render_multitool
 from ui.risk_page import render_risk
 from ui.stream_page import render_stream
+from ui.world_page import render_world
 
 
 def _evidence_strip(state):
@@ -64,8 +65,11 @@ def _evidence_strip(state):
 
 def render_agent_rl_page(loader):
     environments = ["低速占比选段", "多工具决策", "Hybrid 长程决策", "NOAA 分层决策",
-                    "动态 AIS 决策", "信息价值与风险", "多船共享预算", "多船并发调度"]
+                    "动态 AIS 决策", "信息价值与风险", "多船共享预算", "多船并发调度", "世界模型与约束 RL"]
     environment = st.radio("实验环境", environments, horizontal=True, key="rl_environment")
+    if environment == "世界模型与约束 RL":
+        render_world()
+        return
     if environment == "多船并发调度":
         render_concurrent()
         return
