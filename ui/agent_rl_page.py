@@ -6,6 +6,7 @@ from src.agent_rl.env import WindowEnv
 from src.agent_rl.policies import QueryPolicies, by_order, train_q_learning
 from src.agent_rl.rollout import rollout
 from ui.concurrent_page import render_concurrent
+from ui.cvar_page import render_cvar
 from ui.fleet_page import render_fleet
 from ui.hierarchical_page import render_hierarchical
 from ui.hybrid_page import render_hybrid
@@ -65,8 +66,12 @@ def _evidence_strip(state):
 
 def render_agent_rl_page(loader):
     environments = ["低速占比选段", "多工具决策", "Hybrid 长程决策", "NOAA 分层决策",
-                    "动态 AIS 决策", "信息价值与风险", "多船共享预算", "多船并发调度", "世界模型与约束 RL"]
+                    "动态 AIS 决策", "信息价值与风险", "多船共享预算", "多船并发调度", "世界模型与约束 RL",
+                    "任务收益与 CVaR"]
     environment = st.radio("实验环境", environments, horizontal=True, key="rl_environment")
+    if environment == "任务收益与 CVaR":
+        render_cvar()
+        return
     if environment == "世界模型与约束 RL":
         render_world()
         return
