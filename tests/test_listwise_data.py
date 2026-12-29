@@ -17,7 +17,7 @@ def test_dates_and_original_sampling_rule(tmp_path):
     assert data.VALID == ("2026-05-22", "2026-05-24")
     assert data.DEV == data.TRAIN + data.VALID
     assert data.DAYS == ("2026-05-25", "2026-05-26", "2026-05-29",
-                         "2026-05-31", "2026-06-02", "2026-06-04")
+                         "2026-05-31", "2026-06-02", "2026-06-17")
     assert set(data.SHA).isdisjoint(data.prior.SHA)
     ids = range(300000000, 300001250)
     for day, cap in ((data.VALID[0], 900), (data.DAYS[0], 1200)):

@@ -1,0 +1,12 @@
+{
+  "2026-06-04": {
+    "candidates": 3016,
+    "eligible": 22,
+    "sha256": "88b555ec68a3d7888f1203edfb082cdca930d40a3a4325b31bf49ae6bb74eaa0"
+  },
+  "2026-06-17": {
+    "candidates": 8172,
+    "eligible": 259,
+    "sha256": "f746083e77763f7ace99064975f64ff5ee7479862416106e5db2ca7103c15faa"
+  }
+}
