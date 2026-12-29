@@ -48,12 +48,12 @@
     "exchange/__init__.py": "76686c4d7670ea5e34bf674a6d2c8c270c709db89fa426926ddafb404d1778d1",
     "exchange/auction.py": "574b3981ca93632dbb857881e0deb76f0b6c5b602b7fc2c1d3f66b5d5b8779e0",
     "exchange/baseline.py": "4879cdcfc88305c48506294703f6aefe1ff675ba59369d5b5e6c980fdb1183cf",
-    "exchange/benchmark.py": "2b7a12ff7477b9b0d03e9de1009c19beb3cfd3119563466cd82f4c7668e33868",
+    "exchange/benchmark.py": "c2f394ecb84ecd8c448a4aaa16cb6ab8e7f617e911ebefa0aa6e99f5db6ae7fe",
     "exchange/data.py": "49ae0af37cdf31194cf6ace1ad987168ee3e56ec1f707fed05f48a77c7bf50c5",
     "exchange/gru.py": "319ff60aa0eb0a3a62bd92a1535fe3a22dfef0907c3ef4ea73e49be4e8f1a7e8",
     "exchange/ingest.py": "cdd0ba477b6da428ea9bfd7e82b55acd33da6c74f7449ffb5b2c218c6613f3d8",
     "exchange/metrics.py": "0ff9f94b19c0bd9e1380c2f15ba52d4293a48bb16f6bb49e28ccf765586a42d6",
-    "exchange/source.py": "9e54ffad6a243ffceff6e49cf3d05aeccb58af23462098c4b3ca9cfe331df347",
+    "exchange/source.py": "1abd753c9eba7c2f1c9d9732f0269abf1be9cb1d13b40ccce3c02eaa83f650a9",
     "exchange/train.py": "d07a091a5e39557b3be279d7c7c21fabdb62591adea8a633f5ce952c98867e5d"
   },
   "previous_lock": "f7ae0b55476baa20628413421ee5a578008999b0c98135d602558bd39a9e33a1",
@@ -104,7 +104,10 @@
     "2026-09-04",
     "2026-09-06",
     "2026-09-15",
-    "2026-09-26"
+    "2026-09-26",
+    "2026-09-27",
+    "2026-09-28",
+    "2026-09-30"
   ],
   "tasks": [
     "slow",

@@ -1,4 +1,4 @@
-"""Fit exchange policies on eight development days before opening twelve blind days."""
+"""Fit exchange policies on eight development days before opening held-out days."""
 import argparse
 import csv
 import json
