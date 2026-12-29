@@ -1,0 +1,2030 @@
+{
+  "seeds": [
+    11,
+    23,
+    37,
+    47,
+    61
+  ],
+  "schedules": {
+    "nominal": [
+      29,
+      53,
+      83
+    ],
+    "outage": [
+      29
+    ],
+    "high_risk": [
+      29
+    ]
+  },
+  "folds": 3,
+  "draws": 10000,
+  "penalties": [
+    0,
+    1000,
+    2000,
+    4000,
+    8000,
+    12000
+  ],
+  "validation_tape": 101,
+  "caps_fnr_fpr": {
+    "slow": [
+      0.12,
+      0.3
+    ],
+    "sparse": [
+      0.45,
+      0.15
+    ]
+  },
+  "prices": {
+    "nominal": {
+      "query": 30,
+      "wait": 20,
+      "miss": 4000,
+      "delay": 40,
+      "failure": 15
+    },
+    "outage": {
+      "query": 90,
+      "wait": 20,
+      "miss": 4000,
+      "delay": 40,
+      "failure": 45
+    },
+    "high_risk": {
+      "query": 30,
+      "wait": 20,
+      "miss": 8000,
+      "delay": 80,
+      "failure": 15
+    }
+  },
+  "policies": [
+    "fixed",
+    "adaptive_sl",
+    "one_step",
+    "rl",
+    "voi",
+    "risk_rl",
+    "risk_sl",
+    "risk_voi"
+  ],
+  "settings": [
+    {
+      "task": "slow",
+      "seed": 11,
+      "scenario": "nominal",
+      "legacy": {
+        "fixed": [
+          5,
+          true
+        ],
+        "adaptive_sl": [
+          400,
+          5
+        ]
+      },
+      "validation": {
+        "voi": {
+          "rule": {
+            "kind": "gated",
+            "penalty": 0,
+            "threshold": 0,
+            "query_from": 0
+          },
+          "loss": 0.50002,
+          "fnr": 0.11180124223602485,
+          "fpr": 0.29793510324483774,
+          "feasible": true
+        },
+        "risk_rl": {
+          "rule": {
+            "kind": "rl",
+            "penalty": 1000,
+            "threshold": 0,
+            "query_from": 0
+          },
+          "loss": 0.4993,
+          "fnr": 0.11801242236024845,
+          "fpr": 0.2861356932153392,
+          "feasible": true
+        },
+        "risk_sl": {
+          "rule": {
+            "kind": "sl",
+            "penalty": 1000,
+            "threshold": 400,
+            "query_from": 4
+          },
+          "loss": 0.46826,
+          "fnr": 0.11180124223602485,
+          "fpr": 0.2743362831858407,
+          "feasible": true
+        },
+        "risk_voi": {
+          "rule": {
+            "kind": "gated",
+            "penalty": 1000,
+            "threshold": 0,
+            "query_from": 0
+          },
+          "loss": 0.48962,
+          "fnr": 0.10559006211180125,
+          "fpr": 0.29793510324483774,
+          "feasible": true
+        }
+      }
+    },
+    {
+      "task": "slow",
+      "seed": 11,
+      "scenario": "outage",
+      "legacy": {
+        "fixed": [
+          5,
+          true
+        ],
+        "adaptive_sl": [
+          400,
+          5
+        ]
+      },
+      "validation": {
+        "voi": {
+          "rule": {
+            "kind": "gated",
+            "penalty": 0,
+            "threshold": 0,
+            "query_from": 0
+          },
+          "loss": 0.48204,
+          "fnr": 0.14285714285714285,
+          "fpr": 0.26548672566371684,
+          "feasible": false
+        },
+        "risk_rl": {
+          "rule": {
+            "kind": "rl",
+            "penalty": 0,
+            "threshold": 0,
+            "query_from": 0
+          },
+          "loss": 0.4802,
+          "fnr": 0.14285714285714285,
+          "fpr": 0.25958702064896755,
+          "feasible": false
+        },
+        "risk_sl": {
+          "rule": {
+            "kind": "sl",
+            "penalty": 1000,
+            "threshold": 300,
+            "query_from": 5
+          },
+          "loss": 0.53206,
+          "fnr": 0.11801242236024845,
+          "fpr": 0.25958702064896755,
+          "feasible": true
+        },
+        "risk_voi": {
+          "rule": {
+            "kind": "gated",
+            "penalty": 0,
+            "threshold": 0,
+            "query_from": 0
+          },
+          "loss": 0.48204,
+          "fnr": 0.14285714285714285,
+          "fpr": 0.26548672566371684,
+          "feasible": false
+        }
+      }
+    },
+    {
+      "task": "slow",
+      "seed": 11,
+      "scenario": "high_risk",
+      "legacy": {
+        "fixed": [
+          5,
+          true
+        ],
+        "adaptive_sl": [
+          400,
+          5
+        ]
+      },
+      "validation": {
+        "voi": {
+          "rule": {
+            "kind": "gated",
+            "penalty": 0,
+            "threshold": 0,
+            "query_from": 0
+          },
+          "loss": 0.59804,
+          "fnr": 0.062111801242236024,
+          "fpr": 0.41002949852507375,
+          "feasible": false
+        },
+        "risk_rl": {
+          "rule": {
+            "kind": "rl",
+            "penalty": 0,
+            "threshold": 0,
+            "query_from": 0
+          },
+          "loss": 0.59788,
+          "fnr": 0.062111801242236024,
+          "fpr": 0.41297935103244837,
+          "feasible": false
+        },
+        "risk_sl": {
+          "rule": {
+            "kind": "sl",
+            "penalty": 2000,
+            "threshold": 300,
+            "query_from": 5
+          },
+          "loss": 0.6455,
+          "fnr": 0.08695652173913043,
+          "fpr": 0.2949852507374631,
+          "feasible": true
+        },
+        "risk_voi": {
+          "rule": {
+            "kind": "gated",
+            "penalty": 0,
+            "threshold": 0,
+            "query_from": 0
+          },
+          "loss": 0.59804,
+          "fnr": 0.062111801242236024,
+          "fpr": 0.41002949852507375,
+          "feasible": false
+        }
+      }
+    },
+    {
+      "task": "slow",
+      "seed": 23,
+      "scenario": "nominal",
+      "legacy": {
+        "fixed": [
+          5,
+          true
+        ],
+        "adaptive_sl": [
+          400,
+          5
+        ]
+      },
+      "validation": {
+        "voi": {
+          "rule": {
+            "kind": "gated",
+            "penalty": 0,
+            "threshold": 0,
+            "query_from": 0
+          },
+          "loss": 0.491,
+          "fnr": 0.11801242236024845,
+          "fpr": 0.2713864306784661,
+          "feasible": true
+        },
+        "risk_rl": {
+          "rule": {
+            "kind": "rl",
+            "penalty": 2000,
+            "threshold": 0,
+            "query_from": 0
+          },
+          "loss": 0.46308,
+          "fnr": 0.09937888198757763,
+          "fpr": 0.26253687315634217,
+          "feasible": true
+        },
+        "risk_sl": {
+          "rule": {
+            "kind": "sl",
+            "penalty": 2000,
+            "threshold": 300,
+            "query_from": 5
+          },
+          "loss": 0.4705,
+          "fnr": 0.11180124223602485,
+          "fpr": 0.2359882005899705,
+          "feasible": true
+        },
+        "risk_voi": {
+          "rule": {
+            "kind": "gated",
+            "penalty": 0,
+            "threshold": 0,
+            "query_from": 0
+          },
+          "loss": 0.491,
+          "fnr": 0.11801242236024845,
+          "fpr": 0.2713864306784661,
+          "feasible": true
+        }
+      }
+    },
+    {
+      "task": "slow",
+      "seed": 23,
+      "scenario": "outage",
+      "legacy": {
+        "fixed": [
+          5,
+          true
+        ],
+        "adaptive_sl": [
+          400,
+          5
+        ]
+      },
+      "validation": {
+        "voi": {
+          "rule": {
+            "kind": "gated",
+            "penalty": 0,
+            "threshold": 0,
+            "query_from": 0
+          },
+          "loss": 0.50288,
+          "fnr": 0.15527950310559005,
+          "fpr": 0.28023598820059,
+          "feasible": false
+        },
+        "risk_rl": {
+          "rule": {
+            "kind": "rl",
+            "penalty": 4000,
+            "threshold": 0,
+            "query_from": 0
+          },
+          "loss": 0.47246,
+          "fnr": 0.11801242236024845,
+          "fpr": 0.3215339233038348,
+          "feasible": false
+        },
+        "risk_sl": {
+          "rule": {
+            "kind": "sl",
+            "penalty": 2000,
+            "threshold": 300,
+            "query_from": 5
+          },
+          "loss": 0.5330199999999999,
+          "fnr": 0.11180124223602485,
+          "fpr": 0.2713864306784661,
+          "feasible": true
+        },
+        "risk_voi": {
+          "rule": {
+            "kind": "gated",
+            "penalty": 4000,
+            "threshold": 0,
+            "query_from": 0
+          },
+          "loss": 0.47228,
+          "fnr": 0.11801242236024845,
+          "fpr": 0.3215339233038348,
+          "feasible": false
+        }
+      }
+    },
+    {
+      "task": "slow",
+      "seed": 23,
+      "scenario": "high_risk",
+      "legacy": {
+        "fixed": [
+          5,
+          true
+        ],
+        "adaptive_sl": [
+          400,
+          5
+        ]
+      },
+      "validation": {
+        "voi": {
+          "rule": {
+            "kind": "gated",
+            "penalty": 0,
+            "threshold": 0,
+            "query_from": 0
+          },
+          "loss": 0.6198400000000001,
+          "fnr": 0.08695652173913043,
+          "fpr": 0.3303834808259587,
+          "feasible": false
+        },
+        "risk_rl": {
+          "rule": {
+            "kind": "rl",
+            "penalty": 0,
+            "threshold": 0,
+            "query_from": 0
+          },
+          "loss": 0.60426,
+          "fnr": 0.06832298136645963,
+          "fpr": 0.37168141592920356,
+          "feasible": false
+        },
+        "risk_sl": {
+          "rule": {
+            "kind": "sl",
+            "penalty": 0,
+            "threshold": 300,
+            "query_from": 5
+          },
+          "loss": 0.6491399999999999,
+          "fnr": 0.09316770186335403,
+          "fpr": 0.27728613569321536,
+          "feasible": true
+        },
+        "risk_voi": {
+          "rule": {
+            "kind": "gated",
+            "penalty": 0,
+            "threshold": 0,
+            "query_from": 0
+          },
+          "loss": 0.6198400000000001,
+          "fnr": 0.08695652173913043,
+          "fpr": 0.3303834808259587,
+          "feasible": false
+        }
+      }
+    },
+    {
+      "task": "slow",
+      "seed": 37,
+      "scenario": "nominal",
+      "legacy": {
+        "fixed": [
+          5,
+          true
+        ],
+        "adaptive_sl": [
+          400,
+          5
+        ]
+      },
+      "validation": {
+        "voi": {
+          "rule": {
+            "kind": "gated",
+            "penalty": 0,
+            "threshold": 0,
+            "query_from": 0
+          },
+          "loss": 0.50984,
+          "fnr": 0.13043478260869565,
+          "fpr": 0.2713864306784661,
+          "feasible": false
+        },
+        "risk_rl": {
+          "rule": {
+            "kind": "rl",
+            "penalty": 1000,
+            "threshold": 0,
+            "query_from": 0
+          },
+          "loss": 0.5061,
+          "fnr": 0.13043478260869565,
+          "fpr": 0.25958702064896755,
+          "feasible": false
+        },
+        "risk_sl": {
+          "rule": {
+            "kind": "sl",
+            "penalty": 1000,
+            "threshold": 300,
+            "query_from": 5
+          },
+          "loss": 0.47624,
+          "fnr": 0.11801242236024845,
+          "fpr": 0.23303834808259588,
+          "feasible": true
+        },
+        "risk_voi": {
+          "rule": {
+            "kind": "gated",
+            "penalty": 1000,
+            "threshold": 0,
+            "query_from": 0
+          },
+          "loss": 0.51282,
+          "fnr": 0.12422360248447205,
+          "fpr": 0.2920353982300885,
+          "feasible": false
+        }
+      }
+    },
+    {
+      "task": "slow",
+      "seed": 37,
+      "scenario": "outage",
+      "legacy": {
+        "fixed": [
+          5,
+          true
+        ],
+        "adaptive_sl": [
+          400,
+          5
+        ]
+      },
+      "validation": {
+        "voi": {
+          "rule": {
+            "kind": "gated",
+            "penalty": 0,
+            "threshold": 0,
+            "query_from": 0
+          },
+          "loss": 0.50288,
+          "fnr": 0.15527950310559005,
+          "fpr": 0.28023598820059,
+          "feasible": false
+        },
+        "risk_rl": {
+          "rule": {
+            "kind": "rl",
+            "penalty": 4000,
+            "threshold": 0,
+            "query_from": 0
+          },
+          "loss": 0.52444,
+          "fnr": 0.11180124223602485,
+          "fpr": 0.3274336283185841,
+          "feasible": false
+        },
+        "risk_sl": {
+          "rule": {
+            "kind": "sl",
+            "penalty": 1000,
+            "threshold": 300,
+            "query_from": 5
+          },
+          "loss": 0.53264,
+          "fnr": 0.11801242236024845,
+          "fpr": 0.25958702064896755,
+          "feasible": true
+        },
+        "risk_voi": {
+          "rule": {
+            "kind": "gated",
+            "penalty": 1000,
+            "threshold": 0,
+            "query_from": 0
+          },
+          "loss": 0.49054000000000003,
+          "fnr": 0.14285714285714285,
+          "fpr": 0.28023598820059,
+          "feasible": false
+        }
+      }
+    },
+    {
+      "task": "slow",
+      "seed": 37,
+      "scenario": "high_risk",
+      "legacy": {
+        "fixed": [
+          5,
+          true
+        ],
+        "adaptive_sl": [
+          400,
+          5
+        ]
+      },
+      "validation": {
+        "voi": {
+          "rule": {
+            "kind": "gated",
+            "penalty": 0,
+            "threshold": 0,
+            "query_from": 0
+          },
+          "loss": 0.63088,
+          "fnr": 0.09316770186335403,
+          "fpr": 0.3333333333333333,
+          "feasible": false
+        },
+        "risk_rl": {
+          "rule": {
+            "kind": "rl",
+            "penalty": 0,
+            "threshold": 0,
+            "query_from": 0
+          },
+          "loss": 0.62688,
+          "fnr": 0.07453416149068323,
+          "fpr": 0.3864306784660767,
+          "feasible": false
+        },
+        "risk_sl": {
+          "rule": {
+            "kind": "sl",
+            "penalty": 1000,
+            "threshold": 300,
+            "query_from": 5
+          },
+          "loss": 0.64134,
+          "fnr": 0.08695652173913043,
+          "fpr": 0.2890855457227139,
+          "feasible": true
+        },
+        "risk_voi": {
+          "rule": {
+            "kind": "gated",
+            "penalty": 0,
+            "threshold": 0,
+            "query_from": 0
+          },
+          "loss": 0.63088,
+          "fnr": 0.09316770186335403,
+          "fpr": 0.3333333333333333,
+          "feasible": false
+        }
+      }
+    },
+    {
+      "task": "slow",
+      "seed": 47,
+      "scenario": "nominal",
+      "legacy": {
+        "fixed": [
+          5,
+          true
+        ],
+        "adaptive_sl": [
+          400,
+          5
+        ]
+      },
+      "validation": {
+        "voi": {
+          "rule": {
+            "kind": "gated",
+            "penalty": 0,
+            "threshold": 0,
+            "query_from": 0
+          },
+          "loss": 0.51876,
+          "fnr": 0.13043478260869565,
+          "fpr": 0.2890855457227139,
+          "feasible": false
+        },
+        "risk_rl": {
+          "rule": {
+            "kind": "rl",
+            "penalty": 4000,
+            "threshold": 0,
+            "query_from": 0
+          },
+          "loss": 0.51322,
+          "fnr": 0.11801242236024845,
+          "fpr": 0.30973451327433627,
+          "feasible": false
+        },
+        "risk_sl": {
+          "rule": {
+            "kind": "sl",
+            "penalty": 1000,
+            "threshold": 300,
+            "query_from": 5
+          },
+          "loss": 0.47474,
+          "fnr": 0.11801242236024845,
+          "fpr": 0.23303834808259588,
+          "feasible": true
+        },
+        "risk_voi": {
+          "rule": {
+            "kind": "gated",
+            "penalty": 1000,
+            "threshold": 0,
+            "query_from": 0
+          },
+          "loss": 0.4899,
+          "fnr": 0.11180124223602485,
+          "fpr": 0.2920353982300885,
+          "feasible": true
+        }
+      }
+    },
+    {
+      "task": "slow",
+      "seed": 47,
+      "scenario": "outage",
+      "legacy": {
+        "fixed": [
+          5,
+          true
+        ],
+        "adaptive_sl": [
+          400,
+          5
+        ]
+      },
+      "validation": {
+        "voi": {
+          "rule": {
+            "kind": "gated",
+            "penalty": 0,
+            "threshold": 0,
+            "query_from": 0
+          },
+          "loss": 0.49936,
+          "fnr": 0.14906832298136646,
+          "fpr": 0.2743362831858407,
+          "feasible": false
+        },
+        "risk_rl": {
+          "rule": {
+            "kind": "rl",
+            "penalty": 4000,
+            "threshold": 0,
+            "query_from": 0
+          },
+          "loss": 0.47426,
+          "fnr": 0.11801242236024845,
+          "fpr": 0.3215339233038348,
+          "feasible": false
+        },
+        "risk_sl": {
+          "rule": {
+            "kind": "sl",
+            "penalty": 4000,
+            "threshold": 300,
+            "query_from": 5
+          },
+          "loss": 0.5350199999999999,
+          "fnr": 0.10559006211180125,
+          "fpr": 0.2890855457227139,
+          "feasible": true
+        },
+        "risk_voi": {
+          "rule": {
+            "kind": "gated",
+            "penalty": 2000,
+            "threshold": 0,
+            "query_from": 0
+          },
+          "loss": 0.49163999999999997,
+          "fnr": 0.13664596273291926,
+          "fpr": 0.2949852507374631,
+          "feasible": false
+        }
+      }
+    },
+    {
+      "task": "slow",
+      "seed": 47,
+      "scenario": "high_risk",
+      "legacy": {
+        "fixed": [
+          5,
+          true
+        ],
+        "adaptive_sl": [
+          400,
+          5
+        ]
+      },
+      "validation": {
+        "voi": {
+          "rule": {
+            "kind": "gated",
+            "penalty": 0,
+            "threshold": 0,
+            "query_from": 0
+          },
+          "loss": 0.6756,
+          "fnr": 0.11180124223602485,
+          "fpr": 0.32448377581120946,
+          "feasible": false
+        },
+        "risk_rl": {
+          "rule": {
+            "kind": "rl",
+            "penalty": 0,
+            "threshold": 0,
+            "query_from": 0
+          },
+          "loss": 0.70012,
+          "fnr": 0.11801242236024845,
+          "fpr": 0.31268436578171094,
+          "feasible": false
+        },
+        "risk_sl": {
+          "rule": {
+            "kind": "sl",
+            "penalty": 1000,
+            "threshold": 300,
+            "query_from": 5
+          },
+          "loss": 0.65042,
+          "fnr": 0.09316770186335403,
+          "fpr": 0.2831858407079646,
+          "feasible": true
+        },
+        "risk_voi": {
+          "rule": {
+            "kind": "gated",
+            "penalty": 0,
+            "threshold": 0,
+            "query_from": 0
+          },
+          "loss": 0.6756,
+          "fnr": 0.11180124223602485,
+          "fpr": 0.32448377581120946,
+          "feasible": false
+        }
+      }
+    },
+    {
+      "task": "slow",
+      "seed": 61,
+      "scenario": "nominal",
+      "legacy": {
+        "fixed": [
+          5,
+          true
+        ],
+        "adaptive_sl": [
+          400,
+          5
+        ]
+      },
+      "validation": {
+        "voi": {
+          "rule": {
+            "kind": "gated",
+            "penalty": 0,
+            "threshold": 0,
+            "query_from": 0
+          },
+          "loss": 0.47256,
+          "fnr": 0.09937888198757763,
+          "fpr": 0.2949852507374631,
+          "feasible": true
+        },
+        "risk_rl": {
+          "rule": {
+            "kind": "rl",
+            "penalty": 1000,
+            "threshold": 0,
+            "query_from": 0
+          },
+          "loss": 0.48118,
+          "fnr": 0.10559006211180125,
+          "fpr": 0.2831858407079646,
+          "feasible": true
+        },
+        "risk_sl": {
+          "rule": {
+            "kind": "sl",
+            "penalty": 4000,
+            "threshold": 300,
+            "query_from": 5
+          },
+          "loss": 0.46686,
+          "fnr": 0.08695652173913043,
+          "fpr": 0.27728613569321536,
+          "feasible": true
+        },
+        "risk_voi": {
+          "rule": {
+            "kind": "gated",
+            "penalty": 0,
+            "threshold": 0,
+            "query_from": 0
+          },
+          "loss": 0.47256,
+          "fnr": 0.09937888198757763,
+          "fpr": 0.2949852507374631,
+          "feasible": true
+        }
+      }
+    },
+    {
+      "task": "slow",
+      "seed": 61,
+      "scenario": "outage",
+      "legacy": {
+        "fixed": [
+          5,
+          true
+        ],
+        "adaptive_sl": [
+          400,
+          5
+        ]
+      },
+      "validation": {
+        "voi": {
+          "rule": {
+            "kind": "gated",
+            "penalty": 0,
+            "threshold": 0,
+            "query_from": 0
+          },
+          "loss": 0.50288,
+          "fnr": 0.15527950310559005,
+          "fpr": 0.28023598820059,
+          "feasible": false
+        },
+        "risk_rl": {
+          "rule": {
+            "kind": "rl",
+            "penalty": 1000,
+            "threshold": 0,
+            "query_from": 0
+          },
+          "loss": 0.48948,
+          "fnr": 0.14285714285714285,
+          "fpr": 0.27728613569321536,
+          "feasible": false
+        },
+        "risk_sl": {
+          "rule": {
+            "kind": "sl",
+            "penalty": 4000,
+            "threshold": 200,
+            "query_from": 5
+          },
+          "loss": 0.57092,
+          "fnr": 0.10559006211180125,
+          "fpr": 0.2890855457227139,
+          "feasible": true
+        },
+        "risk_voi": {
+          "rule": {
+            "kind": "gated",
+            "penalty": 1000,
+            "threshold": 0,
+            "query_from": 0
+          },
+          "loss": 0.49054000000000003,
+          "fnr": 0.14285714285714285,
+          "fpr": 0.28023598820059,
+          "feasible": false
+        }
+      }
+    },
+    {
+      "task": "slow",
+      "seed": 61,
+      "scenario": "high_risk",
+      "legacy": {
+        "fixed": [
+          5,
+          true
+        ],
+        "adaptive_sl": [
+          400,
+          5
+        ]
+      },
+      "validation": {
+        "voi": {
+          "rule": {
+            "kind": "gated",
+            "penalty": 0,
+            "threshold": 0,
+            "query_from": 0
+          },
+          "loss": 0.59754,
+          "fnr": 0.08074534161490683,
+          "fpr": 0.3333333333333333,
+          "feasible": false
+        },
+        "risk_rl": {
+          "rule": {
+            "kind": "rl",
+            "penalty": 0,
+            "threshold": 0,
+            "query_from": 0
+          },
+          "loss": 0.6170800000000001,
+          "fnr": 0.07453416149068323,
+          "fpr": 0.35398230088495575,
+          "feasible": false
+        },
+        "risk_sl": {
+          "rule": {
+            "kind": "sl",
+            "penalty": 0,
+            "threshold": 300,
+            "query_from": 5
+          },
+          "loss": 0.63358,
+          "fnr": 0.08695652173913043,
+          "fpr": 0.27728613569321536,
+          "feasible": true
+        },
+        "risk_voi": {
+          "rule": {
+            "kind": "gated",
+            "penalty": 0,
+            "threshold": 0,
+            "query_from": 0
+          },
+          "loss": 0.59754,
+          "fnr": 0.08074534161490683,
+          "fpr": 0.3333333333333333,
+          "feasible": false
+        }
+      }
+    },
+    {
+      "task": "sparse",
+      "seed": 11,
+      "scenario": "nominal",
+      "legacy": {
+        "fixed": [
+          5,
+          true
+        ],
+        "adaptive_sl": [
+          100,
+          5
+        ]
+      },
+      "validation": {
+        "voi": {
+          "rule": {
+            "kind": "gated",
+            "penalty": 0,
+            "threshold": 0,
+            "query_from": 0
+          },
+          "loss": 0.39352,
+          "fnr": 0.6274509803921569,
+          "fpr": 0.017817371937639197,
+          "feasible": false
+        },
+        "risk_rl": {
+          "rule": {
+            "kind": "rl",
+            "penalty": 8000,
+            "threshold": 0,
+            "query_from": 0
+          },
+          "loss": 0.37757999999999997,
+          "fnr": 0.3333333333333333,
+          "fpr": 0.10467706013363029,
+          "feasible": true
+        },
+        "risk_sl": {
+          "rule": {
+            "kind": "sl",
+            "penalty": 4000,
+            "threshold": 300,
+            "query_from": 5
+          },
+          "loss": 0.30724,
+          "fnr": 0.2549019607843137,
+          "fpr": 0.08685968819599109,
+          "feasible": true
+        },
+        "risk_voi": {
+          "rule": {
+            "kind": "gated",
+            "penalty": 8000,
+            "threshold": 0,
+            "query_from": 0
+          },
+          "loss": 0.38206,
+          "fnr": 0.3333333333333333,
+          "fpr": 0.11581291759465479,
+          "feasible": true
+        }
+      }
+    },
+    {
+      "task": "sparse",
+      "seed": 11,
+      "scenario": "outage",
+      "legacy": {
+        "fixed": [
+          5,
+          true
+        ],
+        "adaptive_sl": [
+          100,
+          5
+        ]
+      },
+      "validation": {
+        "voi": {
+          "rule": {
+            "kind": "gated",
+            "penalty": 0,
+            "threshold": 0,
+            "query_from": 0
+          },
+          "loss": 0.4002,
+          "fnr": 0.6862745098039216,
+          "fpr": 0.008908685968819599,
+          "feasible": false
+        },
+        "risk_rl": {
+          "rule": {
+            "kind": "rl",
+            "penalty": 8000,
+            "threshold": 0,
+            "query_from": 0
+          },
+          "loss": 0.499,
+          "fnr": 0.37254901960784315,
+          "fpr": 0.13140311804008908,
+          "feasible": true
+        },
+        "risk_sl": {
+          "rule": {
+            "kind": "sl",
+            "penalty": 4000,
+            "threshold": 300,
+            "query_from": 5
+          },
+          "loss": 0.34276,
+          "fnr": 0.27450980392156865,
+          "fpr": 0.09131403118040089,
+          "feasible": true
+        },
+        "risk_voi": {
+          "rule": {
+            "kind": "gated",
+            "penalty": 8000,
+            "threshold": 0,
+            "query_from": 0
+          },
+          "loss": 0.52086,
+          "fnr": 0.4117647058823529,
+          "fpr": 0.1492204899777283,
+          "feasible": true
+        }
+      }
+    },
+    {
+      "task": "sparse",
+      "seed": 11,
+      "scenario": "high_risk",
+      "legacy": {
+        "fixed": [
+          5,
+          true
+        ],
+        "adaptive_sl": [
+          100,
+          5
+        ]
+      },
+      "validation": {
+        "voi": {
+          "rule": {
+            "kind": "gated",
+            "penalty": 0,
+            "threshold": 0,
+            "query_from": 0
+          },
+          "loss": 0.63854,
+          "fnr": 0.5490196078431373,
+          "fpr": 0.042316258351893093,
+          "feasible": false
+        },
+        "risk_rl": {
+          "rule": {
+            "kind": "rl",
+            "penalty": 4000,
+            "threshold": 0,
+            "query_from": 0
+          },
+          "loss": 0.5277999999999999,
+          "fnr": 0.3333333333333333,
+          "fpr": 0.10244988864142539,
+          "feasible": true
+        },
+        "risk_sl": {
+          "rule": {
+            "kind": "sl",
+            "penalty": 1000,
+            "threshold": 300,
+            "query_from": 5
+          },
+          "loss": 0.37939999999999996,
+          "fnr": 0.17647058823529413,
+          "fpr": 0.10244988864142539,
+          "feasible": true
+        },
+        "risk_voi": {
+          "rule": {
+            "kind": "gated",
+            "penalty": 4000,
+            "threshold": 0,
+            "query_from": 0
+          },
+          "loss": 0.5923200000000001,
+          "fnr": 0.43137254901960786,
+          "fpr": 0.0957683741648107,
+          "feasible": true
+        }
+      }
+    },
+    {
+      "task": "sparse",
+      "seed": 23,
+      "scenario": "nominal",
+      "legacy": {
+        "fixed": [
+          5,
+          true
+        ],
+        "adaptive_sl": [
+          100,
+          5
+        ]
+      },
+      "validation": {
+        "voi": {
+          "rule": {
+            "kind": "gated",
+            "penalty": 0,
+            "threshold": 0,
+            "query_from": 0
+          },
+          "loss": 0.38630000000000003,
+          "fnr": 0.6470588235294118,
+          "fpr": 0.015590200445434299,
+          "feasible": false
+        },
+        "risk_rl": {
+          "rule": {
+            "kind": "rl",
+            "penalty": 8000,
+            "threshold": 0,
+            "query_from": 0
+          },
+          "loss": 0.38012,
+          "fnr": 0.2549019607843137,
+          "fpr": 0.1291759465478842,
+          "feasible": true
+        },
+        "risk_sl": {
+          "rule": {
+            "kind": "sl",
+            "penalty": 4000,
+            "threshold": 300,
+            "query_from": 5
+          },
+          "loss": 0.29098,
+          "fnr": 0.19607843137254902,
+          "fpr": 0.0957683741648107,
+          "feasible": true
+        },
+        "risk_voi": {
+          "rule": {
+            "kind": "gated",
+            "penalty": 4000,
+            "threshold": 0,
+            "query_from": 0
+          },
+          "loss": 0.3783,
+          "fnr": 0.45098039215686275,
+          "fpr": 0.05790645879732739,
+          "feasible": false
+        }
+      }
+    },
+    {
+      "task": "sparse",
+      "seed": 23,
+      "scenario": "outage",
+      "legacy": {
+        "fixed": [
+          5,
+          true
+        ],
+        "adaptive_sl": [
+          100,
+          5
+        ]
+      },
+      "validation": {
+        "voi": {
+          "rule": {
+            "kind": "gated",
+            "penalty": 0,
+            "threshold": 0,
+            "query_from": 0
+          },
+          "loss": 0.37754000000000004,
+          "fnr": 0.6078431372549019,
+          "fpr": 0.013363028953229399,
+          "feasible": false
+        },
+        "risk_rl": {
+          "rule": {
+            "kind": "rl",
+            "penalty": 8000,
+            "threshold": 0,
+            "query_from": 0
+          },
+          "loss": 0.46862,
+          "fnr": 0.35294117647058826,
+          "fpr": 0.13808463251670378,
+          "feasible": true
+        },
+        "risk_sl": {
+          "rule": {
+            "kind": "sl",
+            "penalty": 4000,
+            "threshold": 300,
+            "query_from": 5
+          },
+          "loss": 0.35438,
+          "fnr": 0.2549019607843137,
+          "fpr": 0.11358574610244988,
+          "feasible": true
+        },
+        "risk_voi": {
+          "rule": {
+            "kind": "gated",
+            "penalty": 8000,
+            "threshold": 0,
+            "query_from": 0
+          },
+          "loss": 0.42998000000000003,
+          "fnr": 0.35294117647058826,
+          "fpr": 0.15812917594654788,
+          "feasible": false
+        }
+      }
+    },
+    {
+      "task": "sparse",
+      "seed": 23,
+      "scenario": "high_risk",
+      "legacy": {
+        "fixed": [
+          5,
+          true
+        ],
+        "adaptive_sl": [
+          100,
+          5
+        ]
+      },
+      "validation": {
+        "voi": {
+          "rule": {
+            "kind": "gated",
+            "penalty": 0,
+            "threshold": 0,
+            "query_from": 0
+          },
+          "loss": 0.57868,
+          "fnr": 0.45098039215686275,
+          "fpr": 0.05790645879732739,
+          "feasible": false
+        },
+        "risk_rl": {
+          "rule": {
+            "kind": "rl",
+            "penalty": 4000,
+            "threshold": 0,
+            "query_from": 0
+          },
+          "loss": 0.50214,
+          "fnr": 0.2549019607843137,
+          "fpr": 0.13140311804008908,
+          "feasible": true
+        },
+        "risk_sl": {
+          "rule": {
+            "kind": "sl",
+            "penalty": 1000,
+            "threshold": 300,
+            "query_from": 5
+          },
+          "loss": 0.38548000000000004,
+          "fnr": 0.17647058823529413,
+          "fpr": 0.1091314031180401,
+          "feasible": true
+        },
+        "risk_voi": {
+          "rule": {
+            "kind": "gated",
+            "penalty": 2000,
+            "threshold": 0,
+            "query_from": 0
+          },
+          "loss": 0.50258,
+          "fnr": 0.29411764705882354,
+          "fpr": 0.10467706013363029,
+          "feasible": true
+        }
+      }
+    },
+    {
+      "task": "sparse",
+      "seed": 37,
+      "scenario": "nominal",
+      "legacy": {
+        "fixed": [
+          5,
+          true
+        ],
+        "adaptive_sl": [
+          100,
+          5
+        ]
+      },
+      "validation": {
+        "voi": {
+          "rule": {
+            "kind": "gated",
+            "penalty": 0,
+            "threshold": 0,
+            "query_from": 0
+          },
+          "loss": 0.42801999999999996,
+          "fnr": 0.7058823529411765,
+          "fpr": 0.022271714922048998,
+          "feasible": false
+        },
+        "risk_rl": {
+          "rule": {
+            "kind": "rl",
+            "penalty": 4000,
+            "threshold": 0,
+            "query_from": 0
+          },
+          "loss": 0.39114,
+          "fnr": 0.4117647058823529,
+          "fpr": 0.08463251670378619,
+          "feasible": true
+        },
+        "risk_sl": {
+          "rule": {
+            "kind": "sl",
+            "penalty": 4000,
+            "threshold": 300,
+            "query_from": 5
+          },
+          "loss": 0.29608,
+          "fnr": 0.23529411764705882,
+          "fpr": 0.08463251670378619,
+          "feasible": true
+        },
+        "risk_voi": {
+          "rule": {
+            "kind": "gated",
+            "penalty": 4000,
+            "threshold": 0,
+            "query_from": 0
+          },
+          "loss": 0.37498000000000004,
+          "fnr": 0.39215686274509803,
+          "fpr": 0.08240534521158129,
+          "feasible": true
+        }
+      }
+    },
+    {
+      "task": "sparse",
+      "seed": 37,
+      "scenario": "outage",
+      "legacy": {
+        "fixed": [
+          5,
+          true
+        ],
+        "adaptive_sl": [
+          100,
+          5
+        ]
+      },
+      "validation": {
+        "voi": {
+          "rule": {
+            "kind": "gated",
+            "penalty": 0,
+            "threshold": 0,
+            "query_from": 0
+          },
+          "loss": 0.38742000000000004,
+          "fnr": 0.6470588235294118,
+          "fpr": 0.013363028953229399,
+          "feasible": false
+        },
+        "risk_rl": {
+          "rule": {
+            "kind": "rl",
+            "penalty": 8000,
+            "threshold": 0,
+            "query_from": 0
+          },
+          "loss": 0.49368,
+          "fnr": 0.35294117647058826,
+          "fpr": 0.12472160356347439,
+          "feasible": true
+        },
+        "risk_sl": {
+          "rule": {
+            "kind": "sl",
+            "penalty": 4000,
+            "threshold": 300,
+            "query_from": 5
+          },
+          "loss": 0.3604,
+          "fnr": 0.37254901960784315,
+          "fpr": 0.06904231625835189,
+          "feasible": true
+        },
+        "risk_voi": {
+          "rule": {
+            "kind": "gated",
+            "penalty": 8000,
+            "threshold": 0,
+            "query_from": 0
+          },
+          "loss": 0.4224,
+          "fnr": 0.35294117647058826,
+          "fpr": 0.155902004454343,
+          "feasible": false
+        }
+      }
+    },
+    {
+      "task": "sparse",
+      "seed": 37,
+      "scenario": "high_risk",
+      "legacy": {
+        "fixed": [
+          5,
+          true
+        ],
+        "adaptive_sl": [
+          100,
+          5
+        ]
+      },
+      "validation": {
+        "voi": {
+          "rule": {
+            "kind": "gated",
+            "penalty": 0,
+            "threshold": 0,
+            "query_from": 0
+          },
+          "loss": 0.55214,
+          "fnr": 0.39215686274509803,
+          "fpr": 0.08463251670378619,
+          "feasible": true
+        },
+        "risk_rl": {
+          "rule": {
+            "kind": "rl",
+            "penalty": 2000,
+            "threshold": 0,
+            "query_from": 0
+          },
+          "loss": 0.5355800000000001,
+          "fnr": 0.3333333333333333,
+          "fpr": 0.1091314031180401,
+          "feasible": true
+        },
+        "risk_sl": {
+          "rule": {
+            "kind": "sl",
+            "penalty": 1000,
+            "threshold": 300,
+            "query_from": 5
+          },
+          "loss": 0.38306,
+          "fnr": 0.17647058823529413,
+          "fpr": 0.10690423162583519,
+          "feasible": true
+        },
+        "risk_voi": {
+          "rule": {
+            "kind": "gated",
+            "penalty": 4000,
+            "threshold": 0,
+            "query_from": 0
+          },
+          "loss": 0.5272,
+          "fnr": 0.3137254901960784,
+          "fpr": 0.12472160356347439,
+          "feasible": true
+        }
+      }
+    },
+    {
+      "task": "sparse",
+      "seed": 47,
+      "scenario": "nominal",
+      "legacy": {
+        "fixed": [
+          5,
+          true
+        ],
+        "adaptive_sl": [
+          100,
+          5
+        ]
+      },
+      "validation": {
+        "voi": {
+          "rule": {
+            "kind": "gated",
+            "penalty": 0,
+            "threshold": 0,
+            "query_from": 0
+          },
+          "loss": 0.40686,
+          "fnr": 0.6862745098039216,
+          "fpr": 0.017817371937639197,
+          "feasible": false
+        },
+        "risk_rl": {
+          "rule": {
+            "kind": "rl",
+            "penalty": 4000,
+            "threshold": 0,
+            "query_from": 0
+          },
+          "loss": 0.37606,
+          "fnr": 0.4117647058823529,
+          "fpr": 0.066815144766147,
+          "feasible": true
+        },
+        "risk_sl": {
+          "rule": {
+            "kind": "sl",
+            "penalty": 4000,
+            "threshold": 300,
+            "query_from": 5
+          },
+          "loss": 0.28222,
+          "fnr": 0.13725490196078433,
+          "fpr": 0.11358574610244988,
+          "feasible": true
+        },
+        "risk_voi": {
+          "rule": {
+            "kind": "gated",
+            "penalty": 4000,
+            "threshold": 0,
+            "query_from": 0
+          },
+          "loss": 0.37610000000000005,
+          "fnr": 0.43137254901960786,
+          "fpr": 0.0801781737193764,
+          "feasible": true
+        }
+      }
+    },
+    {
+      "task": "sparse",
+      "seed": 47,
+      "scenario": "outage",
+      "legacy": {
+        "fixed": [
+          5,
+          true
+        ],
+        "adaptive_sl": [
+          100,
+          5
+        ]
+      },
+      "validation": {
+        "voi": {
+          "rule": {
+            "kind": "gated",
+            "penalty": 0,
+            "threshold": 0,
+            "query_from": 0
+          },
+          "loss": 0.39056,
+          "fnr": 0.6666666666666666,
+          "fpr": 0.008908685968819599,
+          "feasible": false
+        },
+        "risk_rl": {
+          "rule": {
+            "kind": "rl",
+            "penalty": 8000,
+            "threshold": 0,
+            "query_from": 0
+          },
+          "loss": 0.52364,
+          "fnr": 0.45098039215686275,
+          "fpr": 0.11581291759465479,
+          "feasible": false
+        },
+        "risk_sl": {
+          "rule": {
+            "kind": "sl",
+            "penalty": 4000,
+            "threshold": 300,
+            "query_from": 5
+          },
+          "loss": 0.33114,
+          "fnr": 0.29411764705882354,
+          "fpr": 0.07126948775055679,
+          "feasible": true
+        },
+        "risk_voi": {
+          "rule": {
+            "kind": "gated",
+            "penalty": 8000,
+            "threshold": 0,
+            "query_from": 0
+          },
+          "loss": 0.38932,
+          "fnr": 0.3333333333333333,
+          "fpr": 0.12249443207126949,
+          "feasible": true
+        }
+      }
+    },
+    {
+      "task": "sparse",
+      "seed": 47,
+      "scenario": "high_risk",
+      "legacy": {
+        "fixed": [
+          5,
+          true
+        ],
+        "adaptive_sl": [
+          100,
+          5
+        ]
+      },
+      "validation": {
+        "voi": {
+          "rule": {
+            "kind": "gated",
+            "penalty": 0,
+            "threshold": 0,
+            "query_from": 0
+          },
+          "loss": 0.55106,
+          "fnr": 0.4117647058823529,
+          "fpr": 0.0779510022271715,
+          "feasible": true
+        },
+        "risk_rl": {
+          "rule": {
+            "kind": "rl",
+            "penalty": 2000,
+            "threshold": 0,
+            "query_from": 0
+          },
+          "loss": 0.53018,
+          "fnr": 0.29411764705882354,
+          "fpr": 0.1291759465478842,
+          "feasible": true
+        },
+        "risk_sl": {
+          "rule": {
+            "kind": "sl",
+            "penalty": 0,
+            "threshold": 300,
+            "query_from": 5
+          },
+          "loss": 0.35638,
+          "fnr": 0.13725490196078433,
+          "fpr": 0.11358574610244988,
+          "feasible": true
+        },
+        "risk_voi": {
+          "rule": {
+            "kind": "gated",
+            "penalty": 2000,
+            "threshold": 0,
+            "query_from": 0
+          },
+          "loss": 0.50786,
+          "fnr": 0.29411764705882354,
+          "fpr": 0.12026726057906459,
+          "feasible": true
+        }
+      }
+    },
+    {
+      "task": "sparse",
+      "seed": 61,
+      "scenario": "nominal",
+      "legacy": {
+        "fixed": [
+          5,
+          true
+        ],
+        "adaptive_sl": [
+          100,
+          5
+        ]
+      },
+      "validation": {
+        "voi": {
+          "rule": {
+            "kind": "gated",
+            "penalty": 0,
+            "threshold": 0,
+            "query_from": 0
+          },
+          "loss": 0.38344,
+          "fnr": 0.5882352941176471,
+          "fpr": 0.0200445434298441,
+          "feasible": false
+        },
+        "risk_rl": {
+          "rule": {
+            "kind": "rl",
+            "penalty": 8000,
+            "threshold": 0,
+            "query_from": 0
+          },
+          "loss": 0.3608,
+          "fnr": 0.21568627450980393,
+          "fpr": 0.1403118040089087,
+          "feasible": true
+        },
+        "risk_sl": {
+          "rule": {
+            "kind": "sl",
+            "penalty": 4000,
+            "threshold": 300,
+            "query_from": 5
+          },
+          "loss": 0.30063999999999996,
+          "fnr": 0.2549019607843137,
+          "fpr": 0.08240534521158129,
+          "feasible": true
+        },
+        "risk_voi": {
+          "rule": {
+            "kind": "gated",
+            "penalty": 4000,
+            "threshold": 0,
+            "query_from": 0
+          },
+          "loss": 0.37639999999999996,
+          "fnr": 0.47058823529411764,
+          "fpr": 0.053452115812917596,
+          "feasible": false
+        }
+      }
+    },
+    {
+      "task": "sparse",
+      "seed": 61,
+      "scenario": "outage",
+      "legacy": {
+        "fixed": [
+          5,
+          true
+        ],
+        "adaptive_sl": [
+          100,
+          5
+        ]
+      },
+      "validation": {
+        "voi": {
+          "rule": {
+            "kind": "gated",
+            "penalty": 0,
+            "threshold": 0,
+            "query_from": 0
+          },
+          "loss": 0.40236,
+          "fnr": 0.7058823529411765,
+          "fpr": 0.0066815144766146995,
+          "feasible": false
+        },
+        "risk_rl": {
+          "rule": {
+            "kind": "rl",
+            "penalty": 8000,
+            "threshold": 0,
+            "query_from": 0
+          },
+          "loss": 0.47046,
+          "fnr": 0.35294117647058826,
+          "fpr": 0.10244988864142539,
+          "feasible": true
+        },
+        "risk_sl": {
+          "rule": {
+            "kind": "sl",
+            "penalty": 4000,
+            "threshold": 300,
+            "query_from": 5
+          },
+          "loss": 0.35144,
+          "fnr": 0.35294117647058826,
+          "fpr": 0.06904231625835189,
+          "feasible": true
+        },
+        "risk_voi": {
+          "rule": {
+            "kind": "gated",
+            "penalty": 8000,
+            "threshold": 0,
+            "query_from": 0
+          },
+          "loss": 0.43201999999999996,
+          "fnr": 0.49019607843137253,
+          "fpr": 0.0957683741648107,
+          "feasible": false
+        }
+      }
+    },
+    {
+      "task": "sparse",
+      "seed": 61,
+      "scenario": "high_risk",
+      "legacy": {
+        "fixed": [
+          5,
+          true
+        ],
+        "adaptive_sl": [
+          100,
+          5
+        ]
+      },
+      "validation": {
+        "voi": {
+          "rule": {
+            "kind": "gated",
+            "penalty": 0,
+            "threshold": 0,
+            "query_from": 0
+          },
+          "loss": 0.58458,
+          "fnr": 0.45098039215686275,
+          "fpr": 0.066815144766147,
+          "feasible": false
+        },
+        "risk_rl": {
+          "rule": {
+            "kind": "rl",
+            "penalty": 4000,
+            "threshold": 0,
+            "query_from": 0
+          },
+          "loss": 0.46638,
+          "fnr": 0.21568627450980393,
+          "fpr": 0.1403118040089087,
+          "feasible": true
+        },
+        "risk_sl": {
+          "rule": {
+            "kind": "sl",
+            "penalty": 1000,
+            "threshold": 300,
+            "query_from": 5
+          },
+          "loss": 0.38604,
+          "fnr": 0.17647058823529413,
+          "fpr": 0.1091314031180401,
+          "feasible": true
+        },
+        "risk_voi": {
+          "rule": {
+            "kind": "gated",
+            "penalty": 2000,
+            "threshold": 0,
+            "query_from": 0
+          },
+          "loss": 0.53644,
+          "fnr": 0.35294117647058826,
+          "fpr": 0.10244988864142539,
+          "feasible": true
+        }
+      }
+    }
+  ],
+  "primary": "nominal / risk_voi vs risk_sl on all six task and split pairs",
+  "stable": "Each panel must have all runs jointly improving loss, FNR and waste and strictly positive lower paired 95% bounds for those metrics"
+}

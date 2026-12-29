@@ -18,6 +18,12 @@ Built around **100 vessels and 131,907 CSV records**, this project connects loca
 
 ## Offline Agentic RL
 
+### What does a query buy?
+
+Open **AIS 轨迹分析 → Agentic RL 回放 → 信息价值与风险** to compare eight policies. The [risk experiment](docs/stream/risk/README.md) learns the net value of buying a report on held-out training folds, then selects a miss penalty on validation data. The supervised comparator gets the same risk targets and scenario costs.
+
+Across six equally weighted nominal panels, mean loss fell from **0.4651** for the previous RL policy to **0.4390**. Misses declined from **40.63% to 25.82%** while false alarms rose from **13.10% to 19.01%**. The new RL policy made fewer unhelpful calls per window, but more of the remaining calls failed to lower realized cost. Risk-tuned supervised stopping achieved **0.4215** mean loss. These are repeated historical holdouts with simulated costs.
+
 ### Waiting for the next AIS report
 
 Open **AIS 轨迹分析 → Agentic RL 回放 → 动态 AIS 决策** to replay six forecasts. A policy can wait, buy a detailed observation or stop. The outcome arrives at minute 80. The [streaming benchmark](docs/stream/README.md) uses 5,000 distinct identifiers from a cleaned NOAA AIS mirror. Query failures, prices and risk penalties are simulated.

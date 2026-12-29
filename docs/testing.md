@@ -2,6 +2,8 @@
 
 Run from the repository root in a virtual environment.
 
+The [risk benchmark tests](../tests/test_risk.py) cover out-of-fold returns, query masking, validation versus online actions, risk constraints and counterfactual budget refunds. [Release tests](../tests/test_risk_release.py) verify the baseline results and all archived UI comparisons. See the [CPU reproduction guide](stream/risk/README.md).
+
 ```sh
 python -m pip install -r requirements-test.txt
 python -m pytest tests -q
