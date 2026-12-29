@@ -18,6 +18,12 @@ Built around **100 vessels and 131,907 CSV records**, this project connects loca
 
 ## Offline Agentic RL
 
+### What does one ship's query cost the rest of the queue?
+
+Open **AIS 轨迹分析 → Agentic RL 回放 → 资源预测与多船信用分配** for the [resource-aware world model and credit assignment study](docs/credit/README.md). Matched grant and denial replays separate the requesting vessel's savings from effects on its peers and later arrivals. The model forecasts changes in resource balances and congestion over the next hour.
+
+Across 20 limited-budget groups on 4,241 unseen AIS windows, query spending fell **17.51%** relative to the previous deadline policy. Average decisions took 0.08 minutes longer. Misses rose from 22.23% to 22.50% and false positives from 23.01% to 23.16%. None of the 100 primary comparisons met the [frozen stability criteria](docs/credit/lock.json). These offline forecasts use historical observations and simulated costs.
+
 ### Can the agent save time and queries without missing more positives?
 
 Open **AIS 轨迹分析 → Agentic RL 回放 → 截止时间与两阶段查询** for the [deadline experiment](docs/deadline/README.md). The agent learns when a query is worth its cost, how much it can save and when to reserve a token for the next ship. Each zone must pay for queries and waiting from its arrivals so far.

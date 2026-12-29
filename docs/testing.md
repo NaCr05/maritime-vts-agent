@@ -2,6 +2,8 @@
 
 Run from the repository root in a virtual environment.
 
+The [credit tests](../tests/test_credit_causal.py) check paired grant interventions, queue isolation, failed attempts, displacement of later arrivals and the six-step horizon. [Workflow tests](../tests/test_credit_workflow.py) check selection and freeze integrity. [Release tests](../tests/test_credit_release.py) validate the policy grid, frozen thresholds, dashboard and matched prediction diagnostics. See the [replay guide](credit/README.md) for the independent action audit.
+
 The [deadline tests](../tests/test_deadline_learning.py) cover time prices, failed queries, live limits, matched interventions and probability calibration. [Workflow checks](../tests/test_deadline_workflow.py) reject altered freezes and keep the smoke run on development data. The [release tests](../tests/test_deadline_release.py) check model selection, the dashboard and the common support of both query estimators. Follow the [replay guide](deadline/README.md) to audit every UTC allocation, including the budgets before the final arrival.
 
 The [task-return tests](../tests/test_cvar_learning.py) check tail-sensitive backups, two consecutive grants, paid failures, query pricing, missed-alert eligibility and credit reservation. [Workflow tests](../tests/test_cvar_workflow.py) protect the held-out dates. The [archive tests](../tests/test_cvar_release.py) check policy selection, all 240 dashboard comparisons and 300 return diagnostics. See the [offline reproduction guide](cvar/README.md) to replay the full evaluation and independently audit the trajectories.
