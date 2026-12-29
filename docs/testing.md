@@ -2,6 +2,8 @@
 
 Run from the repository root in a virtual environment.
 
+The [risk-aware release checks](../tests/test_asymmetric_release.py) reconstruct the two date cohorts, paired intervals, actual query counts, voluntary timing prefixes and dashboard summaries. Run `python -m docs.asymmetric.verify` for the [main study](asymmetric/README.md) and `python -m docs.asymmetric.sensitivity` for the post-hoc two-policy comparison. Both checks run offline.
+
 The [listwise ranking tests](../tests/test_listwise_ranking.py) check the ranking targets against explicit permutations and gradients against finite differences. [Stopping tests](../tests/test_listwise_stopping.py) check causal observations, paid failures and budget accounting. The [release checks](../tests/test_listwise_release.py) verify date eligibility, calibration, query counts, paired estimates and dashboard data. Run `python -m docs.listwise.verify` to audit the [six-day study](listwise/README.md) offline.
 
 The [day-long scheduler tests](../tests/test_preference_desk.py) check online solvency, delayed effects, matching actual query counts and exact rollouts with or without cached continuations. [Data tests](../tests/test_preference_data.py) cover identity exclusions, causal admission and blind release. [Workflow tests](../tests/test_preference_workflow.py) check policy calibration and corrupted weights. [Statistical tests](../tests/test_preference_metrics.py) check whole-day resampling, empty denominators and paired decisions. The [release checks](../tests/test_preference_release.py) rebuild rates and intervals from run totals. Use `python -m docs.preference.verify` to audit the [published results](preference/README.md) offline.

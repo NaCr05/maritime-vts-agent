@@ -18,6 +18,12 @@ Built around **100 vessels and 131,907 CSV records**, this project connects loca
 
 ## Offline Agentic RL
 
+### Does risk-aware stopping help when voluntary queries also match?
+
+Open **AIS 轨迹分析 → Agentic RL 回放 → 风险早停与主动查询配平** for the [nine-date study](docs/asymmetric/README.md). All eight policies made the same number of voluntary and compulsory attempts in each of 540 offline comparisons. The study separates six full days before training from three four-hour windows after calibration.
+
+Against soft-label ranking, the full listwise policy missed 0.128 percentage points more positives on the earlier dates and 0.052 points fewer on the later ones. False alarms moved in the opposite direction. Neither cohort showed a stable joint reduction in misses, false alarms and delay. [Matching just those two policies](docs/asymmetric/paired/report.json) allowed more voluntary calls and gave the same joint conclusion. The tasks predict low speed and sparse reporting from AIS data.
+
 ### Can a learned stopping rule improve full-day ranking?
 
 Open **AIS 轨迹分析 → Agentic RL 回放 → 列表排序与提前终止** for the [six-day blind evaluation](docs/listwise/README.md). Seven policies made the same number of paid attempts in each of 360 matched groups covering 1,490 vessels. The full-day listwise policy and the supervised ranker used the same training slates, network architecture and learned stopping rule.
