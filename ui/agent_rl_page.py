@@ -13,6 +13,7 @@ from ui.exchange_page import render_exchange
 from ui.fleet_page import render_fleet
 from ui.hierarchical_page import render_hierarchical
 from ui.hybrid_page import render_hybrid
+from ui.listwise_page import render_listwise
 from ui.multitool_page import render_multitool
 from ui.preference_page import render_preference
 from ui.risk_page import render_risk
@@ -72,8 +73,11 @@ def render_agent_rl_page(loader):
     environments = ["低速占比选段", "多工具决策", "Hybrid 长程决策", "NOAA 分层决策",
                     "动态 AIS 决策", "信息价值与风险", "多船共享预算", "多船并发调度", "世界模型与约束 RL",
                     "任务收益与 CVaR", "截止时间与两阶段查询", "资源预测与多船信用分配", "额度交换与时序预测",
-                    "全日等额偏好调度"]
+                    "全日等额偏好调度", "列表排序与提前终止"]
     environment = st.radio("实验环境", environments, horizontal=True, key="rl_environment")
+    if environment == "列表排序与提前终止":
+        render_listwise()
+        return
     if environment == "全日等额偏好调度":
         render_preference()
         return

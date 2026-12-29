@@ -45,7 +45,8 @@ def test_matched_queries_intervals_and_daily_breakdown(report):
     report.write_text(json.dumps(_report(), allow_nan=False), encoding="utf-8")
     app = _app()
     assert not app.warning
-    assert app.radio[0].options[-2:] == ["额度交换与时序预测", "全日等额偏好调度"]
+    options = app.radio[0].options
+    assert options.index("全日等额偏好调度") == options.index("额度交换与时序预测") + 1
     assert [m.value for m in app.metric] == ["-10.00", "-20.00", "-1.000", "-0.05000"]
     assert any("11 / 11 天" in c.value and "15 / 15" in c.value for c in app.caption)
     assert any("95% 区间 [-10.00, -10.00]" in c.value for c in app.caption)
