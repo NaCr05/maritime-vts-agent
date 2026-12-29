@@ -18,6 +18,12 @@ Built around **100 vessels and 131,907 CSV records**, this project connects loca
 
 ## Offline Agentic RL
 
+### When should an agent save a query for the next ship?
+
+Open **AIS 轨迹分析 → Agentic RL 回放 → 多船共享预算** to compare six policies. The [fleet benchmark](docs/fleet/README.md) freezes a residual policy on January data and evaluates it on 2,160 distinct vessel identifiers from three new June dates. Each queue has eight vessels. Their AIS windows come from historical data. Arrival order, query failures and costs are simulated.
+
+With enough credits, a guard preserved all **64,800** matched supervised action sequences. With 2 or 4 credits, residual RL averaged **0.4172** loss, compared with **0.4164** for risk-tuned supervision, **0.4171** for paced quotas and **0.4170** without the future value term. None of the 24 primary comparisons met both prespecified stability conditions. See the [paired intervals](docs/fleet/paired.csv) and [method](docs/fleet/METHOD.md).
+
 ### What does a query buy?
 
 Open **AIS 轨迹分析 → Agentic RL 回放 → 信息价值与风险** to compare eight policies. The [risk experiment](docs/stream/risk/README.md) learns the net value of buying a report on held-out training folds, then selects a miss penalty on validation data. The supervised comparator gets the same risk targets and scenario costs.

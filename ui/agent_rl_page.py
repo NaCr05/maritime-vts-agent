@@ -5,6 +5,7 @@ from src.agent_rl.data import load_cases
 from src.agent_rl.env import WindowEnv
 from src.agent_rl.policies import QueryPolicies, by_order, train_q_learning
 from src.agent_rl.rollout import rollout
+from ui.fleet_page import render_fleet
 from ui.hierarchical_page import render_hierarchical
 from ui.hybrid_page import render_hybrid
 from ui.multitool_page import render_multitool
@@ -62,8 +63,11 @@ def _evidence_strip(state):
 
 def render_agent_rl_page(loader):
     environments = ["低速占比选段", "多工具决策", "Hybrid 长程决策", "NOAA 分层决策",
-                    "动态 AIS 决策", "信息价值与风险"]
+                    "动态 AIS 决策", "信息价值与风险", "多船共享预算"]
     environment = st.radio("实验环境", environments, horizontal=True, key="rl_environment")
+    if environment == "多船共享预算":
+        render_fleet()
+        return
     if environment == "信息价值与风险":
         render_risk()
         return

@@ -2,6 +2,8 @@
 
 Run from the repository root in a virtual environment.
 
+The [fleet tests](../tests/test_fleet_policy.py) cover the cost of saving a query for a later ship, failed calls, unused grants, supervision parity and the full-budget fallback. [Panel tests](../tests/test_fleet_prepare.py) and [paired statistics tests](../tests/test_fleet_metrics.py) use synthetic inputs. [Release checks](../tests/test_fleet_release.py) verify the freeze, archived panels, summaries and UI comparisons. See the [fleet reproduction guide](fleet/README.md).
+
 The [risk benchmark tests](../tests/test_risk.py) cover out-of-fold returns, query masking, validation versus online actions, risk constraints and counterfactual budget refunds. [Release tests](../tests/test_risk_release.py) verify the baseline results and all archived UI comparisons. See the [CPU reproduction guide](stream/risk/README.md).
 
 ```sh
