@@ -1,0 +1,135 @@
+"""Synthetic paired runs with independently checkable alert and resource effects."""
+from collections import Counter
+import csv
+from itertools import product
+
+import numpy as np
+import pytest
+
+from docs.credit import verify
+from src.agent_rl.credit import metrics
+
+
+def _rows(profile="tight"):
+    # All policies have identical loss, waits and calls. Only joint catches
+    # vessel 1 and avoids false alarms on vessels 4 and 5.
+    for p, i in product(metrics.POLICIES, range(10)):
+        focal = p == metrics.FOCAL and profile != "open"
+        alert = i in ((1, 2, 3) if focal else (2, 3, 4, 5))
+        calls = int(i == 2)
+        yield dict(day="d", task="slow", profile=profile, policy=p, seed=11, tape=29,
+                   zone="a" if i == 4 else "b", vessel=f"v{i}", arrival=7,
+                   target=i < 4, alert=alert, tick=3, queries=calls, failures=0,
+                   loss=1., peak=1, denied=0, first_query=0 if calls else -1,
+                   path="Q" * calls + "WWW" + ("A" if alert else "C"))
+
+
+def _focus(records):
+    summary, paired = metrics.summarize(records, draws=500)
+    assert len(summary) == 9 and len(paired) == 8
+    return (next(r for r in summary if r["policy"] == metrics.FOCAL),
+            next(r for r in paired if r["baseline"] == "risk_sl"))
+
+
+def test_joint_requires_both_rate_gains_but_allows_cost_ties():
+    row, pair = _focus(_rows())
+    assert row["safe_runs"] == pair["fnr_wins"] == pair["fpr_wins"] == pair["joint_wins"] == 1
+    assert pair["ties"] == 1
+    assert pair["loss_wins"] == pair["delay_wins"] == pair["query_wins"] == 0
+    for change in (dict(loss=1 - 1e-8), dict(tick=2), dict(queries=0, first_query=-1)):
+        records = (dict(r, **change) if r["policy"] == "risk_sl" else r for r in _rows())
+        row, pair = _focus(records)
+        assert row["safe"] == 1 and pair["joint_wins"] == 0
+
+    # Separate marginal wins on different runs must not count as joint.
+    rows = []
+    for seed, r in product((11, 23), list(_rows())):
+        if r["policy"] == "risk_sl" and r["target"] == (seed == 11):
+            r = dict(r, alert=r["vessel"] in ("v1", "v2", "v3"))
+        rows.append(dict(r, seed=seed))
+    _, pair = _focus(rows)
+    assert pair["fnr_wins"] == pair["fpr_wins"] == 1 and pair["joint_wins"] == 0
+
+
+def test_both_guards_use_deadline_on_the_same_run():
+    rows = []
+    for seed, r in product(range(3), list(_rows())):
+        if r["policy"] == "deadline":
+            r = dict(r, alert=seed <= int(r["vessel"][1:]) < 4, loss=(1.5, .5, 1.)[seed])
+        if r["policy"] in ("residual", "task_cvar"):
+            r = dict(r, alert=r["target"], loss=.1)
+        rows.append(dict(r, seed=seed))
+    # The pooled comparisons tie. Seed 0 fails recall and seed 1 fails CVaR.
+    row, pair = _focus(rows)
+    assert row["safe"] == 1 and row["guard_runs"] == 2 and row["feasible_runs"] == 3
+    assert row["safe_runs"] == pair["joint_wins"] == 1
+
+
+def test_class_specific_denominators_and_open_ties():
+    _, pair = _focus(_rows())
+    # One false alert among one negative in zone a and among five in zone b.
+    assert (pair["delta_fpr"], pair["fpr_lo"], pair["fpr_hi"]) == (.333333, .2, 1.)
+    # Zone a has no positives. A draw containing only that zone is omitted.
+    assert (pair["delta_fnr"], pair["fnr_lo"], pair["fnr_hi"]) == (.25, .25, .25)
+    row, pair = _focus(_rows("open"))
+    assert row["safe"] is row["guard"] is row["feasible"] is pair["joint_wins"] is None
+    assert pair["ties"] == 1 and pair["fpr_wins"] == pair["fnr_wins"] == 0
+    for target, missing in ((True, "fpr"), (False, "fnr")):
+        row, pair = _focus(dict(r, target=target) for r in _rows())
+        assert row[missing] is row["safe"] is pair["joint_wins"] is None
+        assert all(pair[missing + suffix] is None for suffix in ("_lo", "_hi", "_wins"))
+
+
+def test_complete_matched_grid_and_no_overwrite(tmp_path):
+    rows = list(_rows())
+    expected = metrics.report(rows, tmp_path, draws=100)
+    np.random.default_rng(23).shuffle(rows)
+    assert metrics.summarize(rows, draws=100) == expected
+    with pytest.raises(FileExistsError):
+        metrics.report(rows, tmp_path)
+    for bad in ([], rows[1:], rows + rows[:1], [r for r in rows if r["policy"] != "no_resource"]):
+        with pytest.raises(ValueError):
+            metrics.summarize(bad, draws=50)
+
+
+def test_independent_integer_audit_and_matched_alerts(tmp_path):
+    assert verify.POLICIES == metrics.POLICIES and metrics.BOOTSTRAP_SEED == 20270123
+    key = ("d", "slow", "tight")
+    rows = []
+    cube = np.zeros((9, 15, 10, 5), dtype=np.int64)
+    for j, (seed, tape) in enumerate(verify.RUNS):
+        for r in _rows():
+            i = verify.POLICIES.index(r["policy"])
+            ship = int(r["vessel"][1:])
+            cube[i, j, ship] = 100, r["alert"], r["tick"], r["queries"], 0
+            rows.append(dict(r, seed=seed, tape=tape))
+    metrics.report(rows, tmp_path)
+
+    def table(name, field):
+        with (tmp_path / name).open(encoding="utf-8", newline="") as stream:
+            return {(*key, r[field]): r for r in csv.DictReader(stream)}
+
+    summary = table("summary.csv", "policy")
+    paired = table("paired.csv", "baseline")
+    zone = (np.arange(10) != 4).astype(int)
+    truth = np.arange(10) < 4
+    draws = np.random.default_rng(20270123).multinomial(2, [.5, .5], size=10000)
+    counts = {"slow": Counter()}
+    verify.check_panel(key, cube, truth, zone, draws, summary, paired, counts)
+    assert counts["slow"]["runs"] == 15 and counts["slow"]["any_excess"] == 0
+    alerts = verify.matched_alerts(cube, truth)
+    assert set(alerts) == {"deadline", "myopic"}
+    assert all(c["recovered"] == 15 and c["both"] == 30 for c in alerts.values())
+    paired[(*key, "deadline")]["fpr_lo"] = "0"
+    with pytest.raises(AssertionError):
+        verify.check_panel(key, cube, truth, zone, draws, summary, paired, counts)
+
+
+def test_all_six_policies_have_hard_prefix_limits():
+    assert verify.METERED == {"deadline", "one_stage", "no_resource", "local_credit", "myopic", "joint"}
+    starts = np.array([7, 7, 7, 8])
+    verify.check_prefixes("slow", starts, ["WQC", "C", "C", "C"], 1)
+    with pytest.raises(AssertionError, match="query"):
+        verify.check_prefixes("slow", starts, ["QWC", "C", "C", "C"], 1)
+    with pytest.raises(AssertionError, match="delay"):
+        verify.check_prefixes("slow", np.array([7, 12]), ["WWWWWC", "C"], 1)

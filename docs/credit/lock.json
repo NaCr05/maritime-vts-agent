@@ -1,0 +1,1753 @@
+{
+  "dev_sha256": "56fc64d8bd477dc9c71a7393b32f418a451fd98a28086be981efdfdea605a01e",
+  "sources": {
+    "concurrent/__init__.py": "40526297ebe3365fba98cdd976fa30f9feef3d9b6dc683408e58f7b5ac38b171",
+    "concurrent/benchmark.py": "013f2eac9a1d82e9459899eb6b7017651cac66bab21021a4349b66abf5f5654d",
+    "concurrent/data.py": "8e7354c6861e5c45574b12de3d60d392ef3d4a3cde2495b83c286456a73b6ea3",
+    "concurrent/env.py": "9367bb068604cce532fe8007855cd7157baf629f9d382333e874026344065088",
+    "concurrent/metrics.py": "badafbe16f1eff4e5baf9862da56c93a6f9c68391b29220bd5c06d87579d0665",
+    "concurrent/policy.py": "febbfbff4bb6f191880173b725c59cd54247bbe0d2983fb695c7cf78285f1f02",
+    "stream/env.py": "e30e26b50109123c5f039969a68f36bfb3bf9e144e8366a4dffc245d47fad8b4",
+    "stream/risk.py": "6f2267f68c59137cf726a72413c8eb68b34a94b395c4ef0f7974a8015f705f21",
+    "stream/policy.py": "f8fc5d98e92808b34aa493ae0775dd4c9c5934c8da05d3c6f8615a211b7aceb5",
+    "stream/data.py": "ff0b0246ded7fba2fa0163321da201d1003fc1273d2ff95e201c64d5fd0d831c",
+    "stream/prepare.py": "f12ac23a48aa04cce143452b3e68247f5c9c550910257b4a516220c5044a6eae",
+    "hierarchical/prepare.py": "18a98bbf5d2d679bb82210d7b1e9f1cdc5aef204393c89dcf46f0fe92cc1f2f3",
+    "world/__init__.py": "aa168738d46bcfb42a7690f92bdace498101db1feed1526326ca6f2c302f2b92",
+    "world/benchmark.py": "79b7e1266d2229170328ec0324dfa0f43b8ee1047726996aee9a5e106eba1954",
+    "world/control.py": "4ed32ad6a7889f4b8d47ec137f4e2d5e93f6302fb1b0caf1e7b4628565d261a6",
+    "world/data.py": "4aa3764fcb4582216f23ba3d63d6e3f54f0651c151963c0777efaa54b2a44c2e",
+    "world/dynamics.py": "df828277e50f967e8b689102bf92b8994e2bc806024e82b3633ff91f1caecbab",
+    "world/limits.py": "0e8f6d87c5d422339e6a50d95bfbdcdbad8343180b7d90d0d5f4a9e31bdb3e14",
+    "world/metrics.py": "bcec70e803e33dc7117b059cd179b5925b7ae0caf9b003cc7e956c9b36c1a7b1",
+    "world/sim.py": "4c9a7f9fc3217b26395ce066db177940c33b37089467b19bdfb87cc49fe9f803",
+    "cvar/__init__.py": "2092f15e25502dec26e3e2c4db4598c9742c7002e593f4693ea675b8664db71c",
+    "cvar/benchmark.py": "dbef54c41bcf9d65dcb26cbca0195b43bd035394faa118d761cd1812b37ed712",
+    "cvar/control.py": "5fc93a21ad498d276fbb0da9dd9881b97f8bdf861121e78bfd78087508165eea",
+    "cvar/data.py": "3782caa0d292e9e593526f04285e47b481232c469d9289cbca0172a2efb41815",
+    "cvar/metrics.py": "586249eb3429ab80916ec278760b00424b2fe0854d827e2976f2b486fdcc47a2",
+    "cvar/objective.py": "f8c673d34bda65bb7bb0eaee35d335826b5e15dbe002b07a4565d5552bba3c7d",
+    "cvar/returns.py": "c289202fa80a54f50fbce3032faa85b5b244ac5c217668fa7a40a97332fca5fe",
+    "deadline/__init__.py": "86d3d5692c5cc5a19d1257e08a20add3dc9b044b076e5bff5b7f14b0f9eeb248",
+    "deadline/baseline.py": "73e85e17edd4e2857f20f6b6a14bfa1935c558e2f456bbc46ff0c3bfcbea7cd3",
+    "deadline/benchmark.py": "897ec831ae8b73dc5d0b7b60af72f4dc47dc123eb7f5c66ac75650c75852ceb7",
+    "deadline/data.py": "5b56daac680a560ec24247f87400ffe1b01003df942cc65cfbe583ddacaa568f",
+    "deadline/gain.py": "ab4c5806d79a54ba208cab6dc66d467d33d0c4c4d30f32f05052c6f89158d014",
+    "deadline/metrics.py": "6b04b7feb1363622ecf2ff80d18297a58a2e7894f939d62033a84e34cd4f2502",
+    "deadline/policy.py": "502f24ae942633e88250b4aa35eb127a8fc7ee27db6a22ec539063bad597c5cc",
+    "deadline/sim.py": "3668040000f5298624def593ae87999500e1beb60a031b38085e5d3868339f9b",
+    "deadline/train.py": "48938b299d5f01987f9fbae72abf2c332f58e66ea71044852152891c83e077a4",
+    "credit/__init__.py": "ca69fe47a2c8de27ea516c080838603a801a983d841b635997949936711d52f6",
+    "credit/baseline.py": "c610af7034f0bee0198401daebdb56f6f42b7480cc2787a78147b45cafab9c6d",
+    "credit/benchmark.py": "2152349dc5faa95b8b487f71b357dd3ca0c3da5617c5205517d1d2723b5d0fb8",
+    "credit/data.py": "846bb62a0acbe7ca3217102a90c1c835af9b32d08c0db8735463c5707960dd6c",
+    "credit/metrics.py": "40a8dabb2f345a00171838ec49b332e628d852b32db99381e8d350b3319717b9",
+    "credit/queue.py": "d2ad5d825143f2a9493020252e33c143b2468fdd0e65b4bc4b8dc29746da0705",
+    "credit/train.py": "4a8592b7d64f2169192a0289b8dea07f82c8c7521f6605f7d1c3c1aff71a726b",
+    "credit/world.py": "1ebdbeb64b1e511b2b51d4763c89bccfb29cb3ccadbef2729d58db0619a93f7f"
+  },
+  "previous_lock": "5e53403e2cc13989f7562705a20ae084f0f33c59dbcbc6dd956544eed056c2f7",
+  "train": [
+    "2026-03-11",
+    "2026-04-18",
+    "2026-05-04"
+  ],
+  "horizon": 6,
+  "sample": 0.65,
+  "validation": [
+    "2026-05-09",
+    "2026-05-16"
+  ],
+  "validation_tapes": [
+    7109,
+    7117
+  ],
+  "thresholds": [
+    0.0,
+    0.02,
+    0.05,
+    0.1,
+    0.2
+  ],
+  "ridge": 36.0,
+  "dates": [
+    "2026-05-19",
+    "2026-05-30",
+    "2026-06-08",
+    "2026-06-16",
+    "2026-06-28"
+  ],
+  "tasks": [
+    "slow",
+    "sparse"
+  ],
+  "seeds": [
+    11,
+    23,
+    37,
+    47,
+    61
+  ],
+  "tapes": [
+    29,
+    53,
+    83
+  ],
+  "policies": [
+    "risk_sl",
+    "residual",
+    "task_cvar",
+    "deadline",
+    "one_stage",
+    "no_resource",
+    "local_credit",
+    "myopic",
+    "joint"
+  ],
+  "primary": [
+    "deadline",
+    "one_stage",
+    "no_resource",
+    "local_credit",
+    "myopic"
+  ],
+  "draws": 10000,
+  "limits": {
+    "slow": [
+      0.25,
+      42.0,
+      0.32
+    ],
+    "sparse": [
+      0.16,
+      45.0,
+      0.32
+    ]
+  },
+  "protection": "FNR and CVaR90 <= deadline on matched runs",
+  "cluster": "geographic zone within date",
+  "stable": "All primary contrasts on each limited day and task need lower 95% bounds >0 for both FNR and FPR gains, >=0 for loss, delay and query gains, and 15/15 joint wins with all five conditions satisfied",
+  "open": "All strategies share one supervised path",
+  "fits": [
+    {
+      "task": "slow",
+      "seed": 11,
+      "profiles": {
+        "tight": {
+          "selected": 2,
+          "reference": {
+            "loss": 0.41585000000000005,
+            "eta": 1.06,
+            "cvar": 1.742125,
+            "fnr": 0.17940900562851783,
+            "fpr": 0.26458393365991095,
+            "delay": 40.95,
+            "queries": 0.15500000000000003
+          },
+          "history": [
+            {
+              "threshold": 0.0,
+              "scores": {
+                "loss": 0.41200416666666667,
+                "eta": 1.06,
+                "cvar": 1.72620833335,
+                "fnr": 0.17534396497811133,
+                "fpr": 0.26271224879667876,
+                "delay": 40.95,
+                "queries": 0.13791666666666666
+              }
+            },
+            {
+              "threshold": 0.02,
+              "scores": {
+                "loss": 0.4125333333333333,
+                "eta": 1.06,
+                "cvar": 1.739125,
+                "fnr": 0.17940900562851783,
+                "fpr": 0.26176906904022457,
+                "delay": 40.954166666666666,
+                "queries": 0.1275
+              }
+            },
+            {
+              "threshold": 0.05,
+              "scores": {
+                "loss": 0.411275,
+                "eta": 1.06,
+                "cvar": 1.73854166665,
+                "fnr": 0.17940900562851783,
+                "fpr": 0.2608258892837704,
+                "delay": 40.954166666666666,
+                "queries": 0.11333333333333334
+              }
+            },
+            {
+              "threshold": 0.1,
+              "scores": {
+                "loss": 0.4108291666666667,
+                "eta": 1.06,
+                "cvar": 1.751125,
+                "fnr": 0.18347404627892433,
+                "fpr": 0.259389107674575,
+                "delay": 40.962500000000006,
+                "queries": 0.08291666666666667
+              }
+            },
+            {
+              "threshold": 0.2,
+              "scores": {
+                "loss": 0.41322083333333337,
+                "eta": 1.06,
+                "cvar": 1.80308333335,
+                "fnr": 0.19887429643527205,
+                "fpr": 0.2561246651511756,
+                "delay": 40.958333333333336,
+                "queries": 0.03791666666666667
+              }
+            }
+          ],
+          "digest": "15dd1dd96563ecca1beb94a1e6663b2eae00457736246cb5d13a7b59925abe00",
+          "interventions": 464,
+          "peer_changes": 253,
+          "later_changes": 18
+        },
+        "medium": {
+          "selected": 3,
+          "reference": {
+            "loss": 0.4230625,
+            "eta": 1.06,
+            "cvar": 1.70454166665,
+            "fnr": 0.1672138836772983,
+            "fpr": 0.27726549909817605,
+            "delay": 40.541666666666664,
+            "queries": 0.24208333333333332
+          },
+          "history": [
+            {
+              "threshold": 0.0,
+              "scores": {
+                "loss": 0.4247666666666666,
+                "eta": 1.06,
+                "cvar": 1.71795833335,
+                "fnr": 0.17041901188242653,
+                "fpr": 0.277715077001889,
+                "delay": 40.541666666666664,
+                "queries": 0.22999999999999998
+              }
+            },
+            {
+              "threshold": 0.02,
+              "scores": {
+                "loss": 0.42344166666666666,
+                "eta": 1.06,
+                "cvar": 1.704625,
+                "fnr": 0.1672138836772983,
+                "fpr": 0.27819400420495416,
+                "delay": 40.541666666666664,
+                "queries": 0.2275
+              }
+            },
+            {
+              "threshold": 0.05,
+              "scores": {
+                "loss": 0.4202416666666667,
+                "eta": 1.06,
+                "cvar": 1.69,
+                "fnr": 0.1640087554721701,
+                "fpr": 0.276801246544787,
+                "delay": 40.55,
+                "queries": 0.2175
+              }
+            },
+            {
+              "threshold": 0.1,
+              "scores": {
+                "loss": 0.4185,
+                "eta": 1.06,
+                "cvar": 1.714375,
+                "fnr": 0.17041901188242653,
+                "fpr": 0.2730432021686464,
+                "delay": 40.55,
+                "queries": 0.16
+              }
+            },
+            {
+              "threshold": 0.2,
+              "scores": {
+                "loss": 0.4175875,
+                "eta": 1.06,
+                "cvar": 1.7896666667,
+                "fnr": 0.19480925578486555,
+                "fpr": 0.26504818621330006,
+                "delay": 40.55833333333334,
+                "queries": 0.03125
+              }
+            }
+          ],
+          "digest": "67e24da333cb5a6b161fb38cf3e719d9ed31f7de219466c6c5102874aba4dbcb",
+          "interventions": 664,
+          "peer_changes": 318,
+          "later_changes": 81
+        }
+      }
+    },
+    {
+      "task": "slow",
+      "seed": 23,
+      "profiles": {
+        "tight": {
+          "selected": 4,
+          "reference": {
+            "loss": 0.4141916666666667,
+            "eta": 1.06,
+            "cvar": 1.81533333335,
+            "fnr": 0.20207942464040024,
+            "fpr": 0.2566035923542407,
+            "delay": 40.88333333333333,
+            "queries": 0.0125
+          },
+          "history": [
+            {
+              "threshold": 0.0,
+              "scores": {
+                "loss": 0.41080833333333333,
+                "eta": 1.06,
+                "cvar": 1.725125,
+                "fnr": 0.17448405253283303,
+                "fpr": 0.2613194911365116,
+                "delay": 40.87916666666666,
+                "queries": 0.15000000000000002
+              }
+            },
+            {
+              "threshold": 0.02,
+              "scores": {
+                "loss": 0.41026666666666667,
+                "eta": 1.06,
+                "cvar": 1.72491666665,
+                "fnr": 0.17448405253283303,
+                "fpr": 0.26085523858312254,
+                "delay": 40.87916666666666,
+                "queries": 0.14583333333333331
+              }
+            },
+            {
+              "threshold": 0.05,
+              "scores": {
+                "loss": 0.4101666666666667,
+                "eta": 1.06,
+                "cvar": 1.7246666667,
+                "fnr": 0.17448405253283303,
+                "fpr": 0.2608699132327986,
+                "delay": 40.87916666666666,
+                "queries": 0.14250000000000002
+              }
+            },
+            {
+              "threshold": 0.1,
+              "scores": {
+                "loss": 0.4121916666666667,
+                "eta": 1.06,
+                "cvar": 1.73820833335,
+                "fnr": 0.17854909318323953,
+                "fpr": 0.26179841833957673,
+                "delay": 40.87916666666666,
+                "queries": 0.125
+              }
+            },
+            {
+              "threshold": 0.2,
+              "scores": {
+                "loss": 0.4146333333333333,
+                "eta": 1.06,
+                "cvar": 1.80245833335,
+                "fnr": 0.19801438398999377,
+                "fpr": 0.25709719420698196,
+                "delay": 40.87916666666666,
+                "queries": 0.0675
+              }
+            }
+          ],
+          "digest": "fbf3ced448adbfb2c526fd9a1df898a132859562d3b23750920e972639c99b4a",
+          "interventions": 433,
+          "peer_changes": 218,
+          "later_changes": 11
+        },
+        "medium": {
+          "selected": 4,
+          "reference": {
+            "loss": 0.413825,
+            "eta": 1.06,
+            "cvar": 1.81516666665,
+            "fnr": 0.20207942464040024,
+            "fpr": 0.2561246651511756,
+            "delay": 40.88333333333333,
+            "queries": 0.014166666666666668
+          },
+          "history": [
+            {
+              "threshold": 0.0,
+              "scores": {
+                "loss": 0.4191958333333333,
+                "eta": 1.06,
+                "cvar": 1.75525,
+                "fnr": 0.18261413383364605,
+                "fpr": 0.2645986083095871,
+                "delay": 40.87916666666666,
+                "queries": 0.22125
+              }
+            },
+            {
+              "threshold": 0.02,
+              "scores": {
+                "loss": 0.4191583333333333,
+                "eta": 1.06,
+                "cvar": 1.755,
+                "fnr": 0.18261413383364605,
+                "fpr": 0.2645986083095871,
+                "delay": 40.87916666666666,
+                "queries": 0.22
+              }
+            },
+            {
+              "threshold": 0.05,
+              "scores": {
+                "loss": 0.4185416666666667,
+                "eta": 1.06,
+                "cvar": 1.75470833335,
+                "fnr": 0.18261413383364605,
+                "fpr": 0.26411968110652195,
+                "delay": 40.87916666666666,
+                "queries": 0.21333333333333332
+              }
+            },
+            {
+              "threshold": 0.1,
+              "scores": {
+                "loss": 0.41697083333333335,
+                "eta": 1.06,
+                "cvar": 1.76595833335,
+                "fnr": 0.18581926203877425,
+                "fpr": 0.2613341657861877,
+                "delay": 40.87916666666666,
+                "queries": 0.18708333333333332
+              }
+            },
+            {
+              "threshold": 0.2,
+              "scores": {
+                "loss": 0.410325,
+                "eta": 1.06,
+                "cvar": 1.74904166665,
+                "fnr": 0.18261413383364605,
+                "fpr": 0.25801102466408393,
+                "delay": 40.87916666666666,
+                "queries": 0.11833333333333333
+              }
+            }
+          ],
+          "digest": "3968e9850ae1f338c8e8a581b016d900c38cf993e5bb074bfe93d219adf1a8cd",
+          "interventions": 609,
+          "peer_changes": 286,
+          "later_changes": 70
+        }
+      }
+    },
+    {
+      "task": "slow",
+      "seed": 37,
+      "profiles": {
+        "tight": {
+          "selected": 3,
+          "reference": {
+            "loss": 0.4200541666666667,
+            "eta": 1.06,
+            "cvar": 1.8064166666500001,
+            "fnr": 0.19973420888055032,
+            "fpr": 0.26176906904022457,
+            "delay": 40.67916666666667,
+            "queries": 0.12541666666666668
+          },
+          "history": [
+            {
+              "threshold": 0.0,
+              "scores": {
+                "loss": 0.4132625,
+                "eta": 1.06,
+                "cvar": 1.764625,
+                "fnr": 0.18581926203877425,
+                "fpr": 0.258939529770862,
+                "delay": 40.69583333333333,
+                "queries": 0.14791666666666667
+              }
+            },
+            {
+              "threshold": 0.02,
+              "scores": {
+                "loss": 0.413125,
+                "eta": 1.06,
+                "cvar": 1.76475,
+                "fnr": 0.18581926203877425,
+                "fpr": 0.258939529770862,
+                "delay": 40.69583333333333,
+                "queries": 0.14333333333333334
+              }
+            },
+            {
+              "threshold": 0.05,
+              "scores": {
+                "loss": 0.41205416666666667,
+                "eta": 1.06,
+                "cvar": 1.7639166666500001,
+                "fnr": 0.18581926203877425,
+                "fpr": 0.25802569931376,
+                "delay": 40.69583333333333,
+                "queries": 0.13541666666666669
+              }
+            },
+            {
+              "threshold": 0.1,
+              "scores": {
+                "loss": 0.413075,
+                "eta": 1.06,
+                "cvar": 1.7774166666500002,
+                "fnr": 0.18988430268918075,
+                "fpr": 0.25802569931376,
+                "delay": 40.67916666666666,
+                "queries": 0.11499999999999999
+              }
+            },
+            {
+              "threshold": 0.2,
+              "scores": {
+                "loss": 0.41605000000000003,
+                "eta": 1.06,
+                "cvar": 1.82904166665,
+                "fnr": 0.20614446529080677,
+                "fpr": 0.2561393398008517,
+                "delay": 40.67916666666666,
+                "queries": 0.0475
+              }
+            }
+          ],
+          "digest": "1ba6bbfe2f14ce0143f140ec3f7c02d6f574807ad2e8fdb40302d9b02a5d6c42",
+          "interventions": 476,
+          "peer_changes": 252,
+          "later_changes": 10
+        },
+        "medium": {
+          "selected": 1,
+          "reference": {
+            "loss": 0.419075,
+            "eta": 1.06,
+            "cvar": 1.767875,
+            "fnr": 0.18581926203877425,
+            "fpr": 0.2626975741470026,
+            "delay": 40.67916666666667,
+            "queries": 0.2316666666666667
+          },
+          "history": [
+            {
+              "threshold": 0.0,
+              "scores": {
+                "loss": 0.41135,
+                "eta": 1.06,
+                "cvar": 1.7258333333,
+                "fnr": 0.17448405253283303,
+                "fpr": 0.26127546718748335,
+                "delay": 40.712500000000006,
+                "queries": 0.18083333333333335
+              }
+            },
+            {
+              "threshold": 0.02,
+              "scores": {
+                "loss": 0.4089125,
+                "eta": 1.06,
+                "cvar": 1.71241666665,
+                "fnr": 0.1712789243277048,
+                "fpr": 0.2608112146340943,
+                "delay": 40.725,
+                "queries": 0.16708333333333333
+              }
+            },
+            {
+              "threshold": 0.05,
+              "scores": {
+                "loss": 0.4098791666666667,
+                "eta": 1.06,
+                "cvar": 1.7256666667,
+                "fnr": 0.17534396497811133,
+                "fpr": 0.2608258892837704,
+                "delay": 40.72916666666667,
+                "queries": 0.1429166666666667
+              }
+            },
+            {
+              "threshold": 0.1,
+              "scores": {
+                "loss": 0.41310416666666666,
+                "eta": 1.06,
+                "cvar": 1.7902083333499998,
+                "fnr": 0.19394934333958724,
+                "fpr": 0.2570825195573059,
+                "delay": 40.72916666666667,
+                "queries": 0.08374999999999999
+              }
+            },
+            {
+              "threshold": 0.2,
+              "scores": {
+                "loss": 0.41079583333333336,
+                "eta": 1.06,
+                "cvar": 1.8265,
+                "fnr": 0.20614446529080677,
+                "fpr": 0.25143811566825686,
+                "delay": 40.6875,
+                "queries": 0.009583333333333334
+              }
+            }
+          ],
+          "digest": "85292808234bd0f1063ac316b764b10446842ef7fa12bfed83bc85b8ff19d7f0",
+          "interventions": 652,
+          "peer_changes": 307,
+          "later_changes": 69
+        }
+      }
+    },
+    {
+      "task": "slow",
+      "seed": 47,
+      "profiles": {
+        "tight": {
+          "selected": 2,
+          "reference": {
+            "loss": 0.4230125,
+            "eta": 1.06,
+            "cvar": 1.6995,
+            "fnr": 0.1680737961225766,
+            "fpr": 0.2848109371498095,
+            "delay": 38.97916666666667,
+            "queries": 0.16458333333333333
+          },
+          "history": [
+            {
+              "threshold": 0.0,
+              "scores": {
+                "loss": 0.42815416666666667,
+                "eta": 1.06,
+                "cvar": 1.74016666665,
+                "fnr": 0.17940900562851783,
+                "fpr": 0.28527518970319854,
+                "delay": 39.02083333333333,
+                "queries": 0.15208333333333335
+              }
+            },
+            {
+              "threshold": 0.02,
+              "scores": {
+                "loss": 0.42762083333333334,
+                "eta": 1.06,
+                "cvar": 1.74,
+                "fnr": 0.17940900562851783,
+                "fpr": 0.2848109371498095,
+                "delay": 39.0125,
+                "queries": 0.14875
+              }
+            },
+            {
+              "threshold": 0.05,
+              "scores": {
+                "loss": 0.4255541666666667,
+                "eta": 1.06,
+                "cvar": 1.7257500000000001,
+                "fnr": 0.17534396497811133,
+                "fpr": 0.2848256117994856,
+                "delay": 39.0125,
+                "queries": 0.13541666666666669
+              }
+            },
+            {
+              "threshold": 0.1,
+              "scores": {
+                "loss": 0.43137916666666665,
+                "eta": 1.06,
+                "cvar": 1.7668750000000002,
+                "fnr": 0.18753908692933083,
+                "fpr": 0.2862330441093288,
+                "delay": 39.0125,
+                "queries": 0.12125
+              }
+            },
+            {
+              "threshold": 0.2,
+              "scores": {
+                "loss": 0.42866250000000006,
+                "eta": 1.06,
+                "cvar": 1.7779583333,
+                "fnr": 0.19160412757973733,
+                "fpr": 0.2829686015859294,
+                "delay": 39.00416666666666,
+                "queries": 0.07291666666666667
+              }
+            }
+          ],
+          "digest": "768e38bc20448be2e334aa2d6314294dfd6d4894989a20372bb1e7bf1fe24d85",
+          "interventions": 474,
+          "peer_changes": 243,
+          "later_changes": 10
+        },
+        "medium": {
+          "selected": 1,
+          "reference": {
+            "loss": 0.43162500000000004,
+            "eta": 1.06,
+            "cvar": 1.72891666665,
+            "fnr": 0.17534396497811133,
+            "fpr": 0.2881194036222372,
+            "delay": 38.96666666666667,
+            "queries": 0.24416666666666667
+          },
+          "history": [
+            {
+              "threshold": 0.0,
+              "scores": {
+                "loss": 0.42945,
+                "eta": 1.06,
+                "cvar": 1.72825,
+                "fnr": 0.17534396497811133,
+                "fpr": 0.2862477187590049,
+                "delay": 39.03333333333333,
+                "queries": 0.22166666666666668
+              }
+            },
+            {
+              "threshold": 0.02,
+              "scores": {
+                "loss": 0.428425,
+                "eta": 1.06,
+                "cvar": 1.72741666665,
+                "fnr": 0.17534396497811133,
+                "fpr": 0.2853192136522268,
+                "delay": 39.025,
+                "queries": 0.21583333333333332
+              }
+            },
+            {
+              "threshold": 0.05,
+              "scores": {
+                "loss": 0.43124583333333333,
+                "eta": 1.06,
+                "cvar": 1.7536666667,
+                "fnr": 0.18261413383364605,
+                "fpr": 0.2853045390025507,
+                "delay": 39.02083333333333,
+                "queries": 0.19958333333333333
+              }
+            },
+            {
+              "threshold": 0.1,
+              "scores": {
+                "loss": 0.43445833333333334,
+                "eta": 1.06,
+                "cvar": 1.7935833333,
+                "fnr": 0.19394934333958724,
+                "fpr": 0.2843613592460965,
+                "delay": 39.0125,
+                "queries": 0.16833333333333333
+              }
+            },
+            {
+              "threshold": 0.2,
+              "scores": {
+                "loss": 0.42920833333333336,
+                "eta": 1.06,
+                "cvar": 1.790625,
+                "fnr": 0.19394934333958724,
+                "fpr": 0.28058864022027985,
+                "delay": 39.00416666666666,
+                "queries": 0.10500000000000001
+              }
+            }
+          ],
+          "digest": "1b6dcaf466b372e3d554607fc3f95497882baaeca925cc701945fa6f229b3d4d",
+          "interventions": 631,
+          "peer_changes": 313,
+          "later_changes": 81
+        }
+      }
+    },
+    {
+      "task": "slow",
+      "seed": 61,
+      "profiles": {
+        "tight": {
+          "selected": 2,
+          "reference": {
+            "loss": 0.42816666666666664,
+            "eta": 1.06,
+            "cvar": 1.76775,
+            "fnr": 0.18667917448405252,
+            "fpr": 0.2754084888846199,
+            "delay": 40.875,
+            "queries": 0.1433333333333333
+          },
+          "history": [
+            {
+              "threshold": 0.0,
+              "scores": {
+                "loss": 0.4239291666666667,
+                "eta": 1.06,
+                "cvar": 1.7407083333000002,
+                "fnr": 0.17940900562851783,
+                "fpr": 0.27395703262574844,
+                "delay": 40.916666666666664,
+                "queries": 0.15041666666666664
+              }
+            },
+            {
+              "threshold": 0.02,
+              "scores": {
+                "loss": 0.425925,
+                "eta": 1.06,
+                "cvar": 1.7545,
+                "fnr": 0.18261413383364605,
+                "fpr": 0.27442128517913744,
+                "delay": 40.916666666666664,
+                "queries": 0.14750000000000002
+              }
+            },
+            {
+              "threshold": 0.05,
+              "scores": {
+                "loss": 0.42608333333333337,
+                "eta": 1.06,
+                "cvar": 1.7545416667,
+                "fnr": 0.18261413383364605,
+                "fpr": 0.2749002123822026,
+                "delay": 40.912499999999994,
+                "queries": 0.13916666666666666
+              }
+            },
+            {
+              "threshold": 0.1,
+              "scores": {
+                "loss": 0.42804583333333335,
+                "eta": 1.06,
+                "cvar": 1.7803749999999998,
+                "fnr": 0.18988430268918075,
+                "fpr": 0.2744359598288135,
+                "delay": 40.90833333333333,
+                "queries": 0.10875
+              }
+            },
+            {
+              "threshold": 0.2,
+              "scores": {
+                "loss": 0.42470416666666666,
+                "eta": 1.06,
+                "cvar": 1.80354166665,
+                "fnr": 0.19801438398999377,
+                "fpr": 0.26927048314282975,
+                "delay": 40.9,
+                "queries": 0.03958333333333333
+              }
+            }
+          ],
+          "digest": "e8ac07ccf300696ec7136ab6a8c0d6cdedec6322b5f11f3462a4d1a700679f02",
+          "interventions": 426,
+          "peer_changes": 237,
+          "later_changes": 7
+        },
+        "medium": {
+          "selected": 3,
+          "reference": {
+            "loss": 0.4288208333333333,
+            "eta": 1.06,
+            "cvar": 1.73066666665,
+            "fnr": 0.17534396497811133,
+            "fpr": 0.2786876060576954,
+            "delay": 40.875,
+            "queries": 0.23458333333333334
+          },
+          "history": [
+            {
+              "threshold": 0.0,
+              "scores": {
+                "loss": 0.42951666666666666,
+                "eta": 1.06,
+                "cvar": 1.744,
+                "fnr": 0.17940900562851783,
+                "fpr": 0.27819400420495416,
+                "delay": 40.92916666666666,
+                "queries": 0.21083333333333332
+              }
+            },
+            {
+              "threshold": 0.02,
+              "scores": {
+                "loss": 0.4281125,
+                "eta": 1.06,
+                "cvar": 1.74329166665,
+                "fnr": 0.17940900562851783,
+                "fpr": 0.27677189724543483,
+                "delay": 40.92916666666666,
+                "queries": 0.20625
+              }
+            },
+            {
+              "threshold": 0.05,
+              "scores": {
+                "loss": 0.4274208333333333,
+                "eta": 1.06,
+                "cvar": 1.7432500000000002,
+                "fnr": 0.17854909318323953,
+                "fpr": 0.2763223193417219,
+                "delay": 40.92916666666666,
+                "queries": 0.19708333333333333
+              }
+            },
+            {
+              "threshold": 0.1,
+              "scores": {
+                "loss": 0.4168166666666666,
+                "eta": 1.06,
+                "cvar": 1.68675,
+                "fnr": 0.1631488430268918,
+                "fpr": 0.27302852751897033,
+                "delay": 40.92916666666666,
+                "queries": 0.1625
+              }
+            },
+            {
+              "threshold": 0.2,
+              "scores": {
+                "loss": 0.4219291666666667,
+                "eta": 1.06,
+                "cvar": 1.7891249999999999,
+                "fnr": 0.19480925578486555,
+                "fpr": 0.26741347292927353,
+                "delay": 40.89583333333333,
+                "queries": 0.057916666666666665
+              }
+            }
+          ],
+          "digest": "bab93f518db9ba8e08c35387e0ef6cc93421c114698db91cc7b21ea80529b57b",
+          "interventions": 605,
+          "peer_changes": 299,
+          "later_changes": 74
+        }
+      }
+    },
+    {
+      "task": "sparse",
+      "seed": 11,
+      "profiles": {
+        "tight": {
+          "selected": 2,
+          "reference": {
+            "loss": 0.4311125,
+            "eta": 1.1,
+            "cvar": 2.4702916667,
+            "fnr": 0.2980284043441938,
+            "fpr": 0.1660740951432838,
+            "delay": 44.65416666666667,
+            "queries": 0.15958333333333335
+          },
+          "history": [
+            {
+              "threshold": 0.0,
+              "scores": {
+                "loss": 0.42504583333333334,
+                "eta": 1.1,
+                "cvar": 2.48045833335,
+                "fnr": 0.30068504594820383,
+                "fpr": 0.15778141221645453,
+                "delay": 44.625,
+                "queries": 0.13708333333333333
+              }
+            },
+            {
+              "threshold": 0.02,
+              "scores": {
+                "loss": 0.42680833333333335,
+                "eta": 1.1,
+                "cvar": 2.4951666667,
+                "fnr": 0.30354218880534667,
+                "fpr": 0.1577795159875797,
+                "delay": 44.65416666666667,
+                "queries": 0.13333333333333333
+              }
+            },
+            {
+              "threshold": 0.05,
+              "scores": {
+                "loss": 0.4219833333333333,
+                "eta": 1.1,
+                "cvar": 2.4528749999999997,
+                "fnr": 0.2949707602339181,
+                "fpr": 0.15826732086562847,
+                "delay": 44.64583333333333,
+                "queries": 0.1275
+              }
+            },
+            {
+              "threshold": 0.1,
+              "scores": {
+                "loss": 0.42170833333333335,
+                "eta": 1.1,
+                "cvar": 2.465875,
+                "fnr": 0.297827903091061,
+                "fpr": 0.15632368626893267,
+                "delay": 44.65416666666667,
+                "queries": 0.11833333333333333
+              }
+            },
+            {
+              "threshold": 0.2,
+              "scores": {
+                "loss": 0.4236833333333333,
+                "eta": 1.1,
+                "cvar": 2.47825,
+                "fnr": 0.3005513784461153,
+                "fpr": 0.15778141221645453,
+                "delay": 44.65416666666667,
+                "queries": 0.0875
+              }
+            }
+          ],
+          "digest": "e9df572a966fc1545406d99cb30e355aa33c7755a9df5d43520c1bc57608e485",
+          "interventions": 567,
+          "peer_changes": 269,
+          "later_changes": 151
+        },
+        "medium": {
+          "selected": 4,
+          "reference": {
+            "loss": 0.4166333333333333,
+            "eta": 1.1,
+            "cvar": 2.0777916666499996,
+            "fnr": 0.21091060985797827,
+            "fpr": 0.2064803621797151,
+            "delay": 44.44166666666666,
+            "queries": 0.24833333333333332
+          },
+          "history": [
+            {
+              "threshold": 0.0,
+              "scores": {
+                "loss": 0.43390416666666665,
+                "eta": 1.1,
+                "cvar": 2.263625,
+                "fnr": 0.251578947368421,
+                "fpr": 0.20063049610087938,
+                "delay": 44.44166666666666,
+                "queries": 0.20124999999999998
+              }
+            },
+            {
+              "threshold": 0.02,
+              "scores": {
+                "loss": 0.43130416666666666,
+                "eta": 1.1,
+                "cvar": 2.26229166665,
+                "fnr": 0.251578947368421,
+                "fpr": 0.19771125174808601,
+                "delay": 44.44166666666666,
+                "queries": 0.19625
+              }
+            },
+            {
+              "threshold": 0.05,
+              "scores": {
+                "loss": 0.4335416666666667,
+                "eta": 1.1,
+                "cvar": 2.27483333335,
+                "fnr": 0.2544360902255639,
+                "fpr": 0.1986830690464339,
+                "delay": 44.44166666666666,
+                "queries": 0.18916666666666665
+              }
+            },
+            {
+              "threshold": 0.1,
+              "scores": {
+                "loss": 0.4297916666666667,
+                "eta": 1.1,
+                "cvar": 2.24775,
+                "fnr": 0.24872180451127818,
+                "fpr": 0.19868686150418358,
+                "delay": 44.4875,
+                "queries": 0.17333333333333334
+              }
+            },
+            {
+              "threshold": 0.2,
+              "scores": {
+                "loss": 0.4242708333333334,
+                "eta": 1.1,
+                "cvar": 2.208125,
+                "fnr": 0.2399498746867168,
+                "fpr": 0.1991651852378582,
+                "delay": 44.454166666666666,
+                "queries": 0.15041666666666664
+              }
+            }
+          ],
+          "digest": "564c15a3b80f58be959be06dff2948588ffaaa0ec527319f1b57056e8da0245b",
+          "interventions": 751,
+          "peer_changes": 409,
+          "later_changes": 221
+        }
+      }
+    },
+    {
+      "task": "sparse",
+      "seed": 23,
+      "profiles": {
+        "tight": {
+          "selected": 4,
+          "reference": {
+            "loss": 0.43666250000000006,
+            "eta": 1.1,
+            "cvar": 2.4342916667,
+            "fnr": 0.28885547201336675,
+            "fpr": 0.18115432932754982,
+            "delay": 44.325,
+            "queries": 0.13875
+          },
+          "history": [
+            {
+              "threshold": 0.0,
+              "scores": {
+                "loss": 0.4386375,
+                "eta": 1.1,
+                "cvar": 2.338375,
+                "fnr": 0.268922305764411,
+                "fpr": 0.19819526416838512,
+                "delay": 44.55833333333334,
+                "queries": 0.07625
+              }
+            },
+            {
+              "threshold": 0.02,
+              "scores": {
+                "loss": 0.44100416666666664,
+                "eta": 1.1,
+                "cvar": 2.3644166666500004,
+                "fnr": 0.27463659147869673,
+                "fpr": 0.19721965441228756,
+                "delay": 44.55,
+                "queries": 0.07291666666666667
+              }
+            },
+            {
+              "threshold": 0.05,
+              "scores": {
+                "loss": 0.44458333333333333,
+                "eta": 1.1,
+                "cvar": 2.37733333335,
+                "fnr": 0.2775605680868839,
+                "fpr": 0.19965488634478182,
+                "delay": 44.56666666666666,
+                "queries": 0.065
+              }
+            },
+            {
+              "threshold": 0.1,
+              "scores": {
+                "loss": 0.44530000000000003,
+                "eta": 1.1,
+                "cvar": 2.39008333335,
+                "fnr": 0.280484544695071,
+                "fpr": 0.19867927658868426,
+                "delay": 44.57083333333333,
+                "queries": 0.057499999999999996
+              }
+            },
+            {
+              "threshold": 0.2,
+              "scores": {
+                "loss": 0.4394541666666667,
+                "eta": 1.1,
+                "cvar": 2.389125,
+                "fnr": 0.2805513784461153,
+                "fpr": 0.19234729431842423,
+                "delay": 44.575,
+                "queries": 0.04125
+              }
+            }
+          ],
+          "digest": "fc497fe84696635ac6f55be79bea105a9c572b7e2fa4dda0c8500f47f7aab462",
+          "interventions": 558,
+          "peer_changes": 255,
+          "later_changes": 125
+        },
+        "medium": {
+          "selected": 3,
+          "reference": {
+            "loss": 0.4353958333333333,
+            "eta": 1.1,
+            "cvar": 2.39883333335,
+            "fnr": 0.28028404344193814,
+            "fpr": 0.18359335371779373,
+            "delay": 44.19583333333333,
+            "queries": 0.21291666666666667
+          },
+          "history": [
+            {
+              "threshold": 0.0,
+              "scores": {
+                "loss": 0.42837083333333337,
+                "eta": 1.1,
+                "cvar": 2.2520416666500003,
+                "fnr": 0.2486549707602339,
+                "fpr": 0.19479200739529262,
+                "delay": 44.49166666666667,
+                "queries": 0.22625
+              }
+            },
+            {
+              "threshold": 0.02,
+              "scores": {
+                "loss": 0.42938333333333334,
+                "eta": 1.1,
+                "cvar": 2.252,
+                "fnr": 0.2486549707602339,
+                "fpr": 0.19625542202943896,
+                "delay": 44.49166666666667,
+                "queries": 0.22
+              }
+            },
+            {
+              "threshold": 0.05,
+              "scores": {
+                "loss": 0.43130416666666666,
+                "eta": 1.1,
+                "cvar": 2.278375,
+                "fnr": 0.2545029239766082,
+                "fpr": 0.1947976960819171,
+                "delay": 44.47916666666667,
+                "queries": 0.21208333333333335
+              }
+            },
+            {
+              "threshold": 0.1,
+              "scores": {
+                "loss": 0.4290541666666667,
+                "eta": 1.1,
+                "cvar": 2.2765833333,
+                "fnr": 0.25436925647451963,
+                "fpr": 0.19283699542534782,
+                "delay": 44.525,
+                "queries": 0.18958333333333333
+              }
+            },
+            {
+              "threshold": 0.2,
+              "scores": {
+                "loss": 0.4284416666666667,
+                "eta": 1.1,
+                "cvar": 2.2725833333,
+                "fnr": 0.25423558897243104,
+                "fpr": 0.19381450141032022,
+                "delay": 44.5625,
+                "queries": 0.14
+              }
+            }
+          ],
+          "digest": "a9cd9195403529656e1fe296753217b6d82c03c376affc46bf52f61681300889",
+          "interventions": 735,
+          "peer_changes": 382,
+          "later_changes": 184
+        }
+      }
+    },
+    {
+      "task": "sparse",
+      "seed": 37,
+      "profiles": {
+        "tight": {
+          "selected": 4,
+          "reference": {
+            "loss": 0.44433333333333336,
+            "eta": 1.1,
+            "cvar": 2.75745833335,
+            "fnr": 0.3613533834586466,
+            "fpr": 0.1397534902462727,
+            "delay": 44.66666666666667,
+            "queries": 0.115
+          },
+          "history": [
+            {
+              "threshold": 0.0,
+              "scores": {
+                "loss": 0.44414166666666666,
+                "eta": 1.1,
+                "cvar": 2.74641666665,
+                "fnr": 0.3582289055973267,
+                "fpr": 0.13976486761952167,
+                "delay": 44.675,
+                "queries": 0.16083333333333333
+              }
+            },
+            {
+              "threshold": 0.02,
+              "scores": {
+                "loss": 0.44452083333333337,
+                "eta": 1.1,
+                "cvar": 2.7468333333499997,
+                "fnr": 0.3582957393483709,
+                "fpr": 0.14024698381094597,
+                "delay": 44.67916666666667,
+                "queries": 0.15875
+              }
+            },
+            {
+              "threshold": 0.05,
+              "scores": {
+                "loss": 0.45030000000000003,
+                "eta": 1.1,
+                "cvar": 2.785875,
+                "fnr": 0.36686716791979945,
+                "fpr": 0.14122069733816872,
+                "delay": 44.67916666666667,
+                "queries": 0.15583333333333332
+              }
+            },
+            {
+              "threshold": 0.1,
+              "scores": {
+                "loss": 0.44590833333333335,
+                "eta": 1.1,
+                "cvar": 2.7596249999999998,
+                "fnr": 0.36121971595655805,
+                "fpr": 0.14025077626869564,
+                "delay": 44.67916666666667,
+                "queries": 0.15
+              }
+            },
+            {
+              "threshold": 0.2,
+              "scores": {
+                "loss": 0.4404666666666667,
+                "eta": 1.1,
+                "cvar": 2.7055,
+                "fnr": 0.34979114452798665,
+                "fpr": 0.14219630709426628,
+                "delay": 44.68333333333334,
+                "queries": 0.13666666666666666
+              }
+            }
+          ],
+          "digest": "e7399f7e3384fe9bef581795af092a4bdc40caf3901b7a0fd64567ec61bbd0bf",
+          "interventions": 605,
+          "peer_changes": 288,
+          "later_changes": 182
+        },
+        "medium": {
+          "selected": 3,
+          "reference": {
+            "loss": 0.4326375,
+            "eta": 1.1,
+            "cvar": 2.68375,
+            "fnr": 0.34401002506265665,
+            "fpr": 0.13538220863258194,
+            "delay": 44.65,
+            "queries": 0.18458333333333332
+          },
+          "history": [
+            {
+              "threshold": 0.0,
+              "scores": {
+                "loss": 0.44267083333333335,
+                "eta": 1.1,
+                "cvar": 2.67420833335,
+                "fnr": 0.3412197159565581,
+                "fpr": 0.14756026452392806,
+                "delay": 44.64583333333333,
+                "queries": 0.23208333333333334
+              }
+            },
+            {
+              "threshold": 0.02,
+              "scores": {
+                "loss": 0.4398916666666667,
+                "eta": 1.1,
+                "cvar": 2.67195833335,
+                "fnr": 0.3412865497076023,
+                "fpr": 0.14464291640000948,
+                "delay": 44.64583333333333,
+                "queries": 0.225
+              }
+            },
+            {
+              "threshold": 0.05,
+              "scores": {
+                "loss": 0.42712916666666667,
+                "eta": 1.1,
+                "cvar": 2.60241666665,
+                "fnr": 0.32686716791979953,
+                "fpr": 0.13976486761952167,
+                "delay": 44.65416666666667,
+                "queries": 0.21291666666666667
+              }
+            },
+            {
+              "threshold": 0.1,
+              "scores": {
+                "loss": 0.42856666666666665,
+                "eta": 1.1,
+                "cvar": 2.615875,
+                "fnr": 0.32979114452798663,
+                "fpr": 0.13977055630614615,
+                "delay": 44.670833333333334,
+                "queries": 0.19916666666666666
+              }
+            },
+            {
+              "threshold": 0.2,
+              "scores": {
+                "loss": 0.42994166666666667,
+                "eta": 1.1,
+                "cvar": 2.6136666666500004,
+                "fnr": 0.3299248120300752,
+                "fpr": 0.14268221574344025,
+                "delay": 44.67916666666667,
+                "queries": 0.16833333333333333
+              }
+            }
+          ],
+          "digest": "9f0c8627fc92b2d8d41f64c273722653942621a2f9adc98c12f1dd4409341f34",
+          "interventions": 779,
+          "peer_changes": 424,
+          "later_changes": 236
+        }
+      }
+    },
+    {
+      "task": "sparse",
+      "seed": 47,
+      "profiles": {
+        "tight": {
+          "selected": 3,
+          "reference": {
+            "loss": 0.42680416666666665,
+            "eta": 1.1,
+            "cvar": 2.2999166666999997,
+            "fnr": 0.2602172096908939,
+            "fpr": 0.18747683045343572,
+            "delay": 44.53333333333333,
+            "queries": 0.15958333333333333
+          },
+          "history": [
+            {
+              "threshold": 0.0,
+              "scores": {
+                "loss": 0.44143333333333334,
+                "eta": 1.1,
+                "cvar": 2.41825,
+                "fnr": 0.28606516290726813,
+                "fpr": 0.1869928180331366,
+                "delay": 44.4875,
+                "queries": 0.15916666666666668
+              }
+            },
+            {
+              "threshold": 0.02,
+              "scores": {
+                "loss": 0.44305416666666664,
+                "eta": 1.1,
+                "cvar": 2.4309166667,
+                "fnr": 0.2889891395154553,
+                "fpr": 0.1869928180331366,
+                "delay": 44.49583333333334,
+                "queries": 0.15708333333333332
+              }
+            },
+            {
+              "threshold": 0.05,
+              "scores": {
+                "loss": 0.4400291666666667,
+                "eta": 1.1,
+                "cvar": 2.4175833333499996,
+                "fnr": 0.28613199665831246,
+                "fpr": 0.18552940339899027,
+                "delay": 44.50416666666666,
+                "queries": 0.15291666666666667
+              }
+            },
+            {
+              "threshold": 0.1,
+              "scores": {
+                "loss": 0.43465833333333337,
+                "eta": 1.1,
+                "cvar": 2.3762916667000002,
+                "fnr": 0.2775605680868839,
+                "fpr": 0.18552561094124062,
+                "delay": 44.516666666666666,
+                "queries": 0.14250000000000002
+              }
+            },
+            {
+              "threshold": 0.2,
+              "scores": {
+                "loss": 0.44075,
+                "eta": 1.1,
+                "cvar": 2.4284166667,
+                "fnr": 0.2891228070175439,
+                "fpr": 0.18552371471236578,
+                "delay": 44.55833333333334,
+                "queries": 0.11499999999999999
+              }
+            }
+          ],
+          "digest": "14e048374e7519f1b77cd01ce7f1a80a515d44d4381de7b91cb564c4dc5af04c",
+          "interventions": 577,
+          "peer_changes": 303,
+          "later_changes": 126
+        },
+        "medium": {
+          "selected": 3,
+          "reference": {
+            "loss": 0.41941249999999997,
+            "eta": 1.1,
+            "cvar": 2.21225,
+            "fnr": 0.2399498746867168,
+            "fpr": 0.18991775107255446,
+            "delay": 44.55416666666667,
+            "queries": 0.23958333333333331
+          },
+          "history": [
+            {
+              "threshold": 0.0,
+              "scores": {
+                "loss": 0.44213749999999996,
+                "eta": 1.1,
+                "cvar": 2.34216666665,
+                "fnr": 0.26885547201336674,
+                "fpr": 0.19624783711393967,
+                "delay": 44.454166666666666,
+                "queries": 0.2520833333333333
+              }
+            },
+            {
+              "threshold": 0.02,
+              "scores": {
+                "loss": 0.4366916666666667,
+                "eta": 1.1,
+                "cvar": 2.3026666667,
+                "fnr": 0.2601503759398496,
+                "fpr": 0.19575623977814122,
+                "delay": 44.46666666666667,
+                "queries": 0.25083333333333335
+              }
+            },
+            {
+              "threshold": 0.05,
+              "scores": {
+                "loss": 0.4365791666666667,
+                "eta": 1.1,
+                "cvar": 2.2887500000000003,
+                "fnr": 0.2571595655806182,
+                "fpr": 0.19771125174808601,
+                "delay": 44.483333333333334,
+                "queries": 0.24875
+              }
+            },
+            {
+              "threshold": 0.1,
+              "scores": {
+                "loss": 0.43559166666666665,
+                "eta": 1.1,
+                "cvar": 2.2623749999999996,
+                "fnr": 0.2515121136173768,
+                "fpr": 0.20063428855862903,
+                "delay": 44.4875,
+                "queries": 0.24
+              }
+            },
+            {
+              "threshold": 0.2,
+              "scores": {
+                "loss": 0.4414458333333333,
+                "eta": 1.1,
+                "cvar": 2.30120833335,
+                "fnr": 0.26008354218880536,
+                "fpr": 0.20209580696390056,
+                "delay": 44.5375,
+                "queries": 0.22458333333333333
+              }
+            }
+          ],
+          "digest": "3c25a84c6b592a83a923db8ad86987c2c5e94f74c7a50223ba31f36d92e56cc4",
+          "interventions": 786,
+          "peer_changes": 434,
+          "later_changes": 199
+        }
+      }
+    },
+    {
+      "task": "sparse",
+      "seed": 61,
+      "profiles": {
+        "tight": {
+          "selected": 4,
+          "reference": {
+            "loss": 0.4231166666666667,
+            "eta": 1.1,
+            "cvar": 2.4923333333500004,
+            "fnr": 0.30374269005847954,
+            "fpr": 0.15292232572471498,
+            "delay": 44.62916666666666,
+            "queries": 0.1525
+          },
+          "history": [
+            {
+              "threshold": 0.0,
+              "scores": {
+                "loss": 0.44257083333333336,
+                "eta": 1.1,
+                "cvar": 2.59429166665,
+                "fnr": 0.32686716791979953,
+                "fpr": 0.1607139301713717,
+                "delay": 44.670833333333334,
+                "queries": 0.12708333333333333
+              }
+            },
+            {
+              "threshold": 0.02,
+              "scores": {
+                "loss": 0.4443708333333334,
+                "eta": 1.1,
+                "cvar": 2.607125,
+                "fnr": 0.3297243107769423,
+                "fpr": 0.1612036312782953,
+                "delay": 44.675,
+                "queries": 0.11624999999999999
+              }
+            },
+            {
+              "threshold": 0.05,
+              "scores": {
+                "loss": 0.44357499999999994,
+                "eta": 1.1,
+                "cvar": 2.5934999999999997,
+                "fnr": 0.32686716791979953,
+                "fpr": 0.162663253454692,
+                "delay": 44.67916666666667,
+                "queries": 0.10333333333333333
+              }
+            },
+            {
+              "threshold": 0.1,
+              "scores": {
+                "loss": 0.44734166666666664,
+                "eta": 1.1,
+                "cvar": 2.6196666666999997,
+                "fnr": 0.33264828738512947,
+                "fpr": 0.1636369669819147,
+                "delay": 44.67916666666667,
+                "queries": 0.08833333333333333
+              }
+            },
+            {
+              "threshold": 0.2,
+              "scores": {
+                "loss": 0.43952916666666664,
+                "eta": 1.1,
+                "cvar": 2.5533333333500003,
+                "fnr": 0.3183625730994152,
+                "fpr": 0.16509848538718624,
+                "delay": 44.68333333333334,
+                "queries": 0.06208333333333334
+              }
+            }
+          ],
+          "digest": "260f33b7c0471efaa57a2313426e9de2cf85f66d502b9d97ad19d905edf97e07",
+          "interventions": 543,
+          "peer_changes": 269,
+          "later_changes": 144
+        },
+        "medium": {
+          "selected": 4,
+          "reference": {
+            "loss": 0.42947083333333336,
+            "eta": 1.1,
+            "cvar": 2.5885,
+            "fnr": 0.32380952380952377,
+            "fpr": 0.14268980065893955,
+            "delay": 44.75833333333333,
+            "queries": 0.23125
+          },
+          "history": [
+            {
+              "threshold": 0.0,
+              "scores": {
+                "loss": 0.4336041666666667,
+                "eta": 1.1,
+                "cvar": 2.61583333335,
+                "fnr": 0.32979114452798663,
+                "fpr": 0.1431757093081135,
+                "delay": 44.770833333333336,
+                "queries": 0.24208333333333332
+              }
+            },
+            {
+              "threshold": 0.02,
+              "scores": {
+                "loss": 0.4356125,
+                "eta": 1.1,
+                "cvar": 2.64116666665,
+                "fnr": 0.33557226399331663,
+                "fpr": 0.14171229467396715,
+                "delay": 44.775000000000006,
+                "queries": 0.24041666666666667
+              }
+            },
+            {
+              "threshold": 0.05,
+              "scores": {
+                "loss": 0.43499583333333336,
+                "eta": 1.1,
+                "cvar": 2.62791666665,
+                "fnr": 0.3325814536340852,
+                "fpr": 0.1431757093081135,
+                "delay": 44.75,
+                "queries": 0.2370833333333333
+              }
+            },
+            {
+              "threshold": 0.1,
+              "scores": {
+                "loss": 0.43167500000000003,
+                "eta": 1.1,
+                "cvar": 2.603625,
+                "fnr": 0.32686716791979953,
+                "fpr": 0.14317950176586314,
+                "delay": 44.7625,
+                "queries": 0.235
+              }
+            },
+            {
+              "threshold": 0.2,
+              "scores": {
+                "loss": 0.4252416666666667,
+                "eta": 1.1,
+                "cvar": 2.5375833332999997,
+                "fnr": 0.31251461988304097,
+                "fpr": 0.14562042238498188,
+                "delay": 44.79166666666667,
+                "queries": 0.2225
+              }
+            }
+          ],
+          "digest": "602b5c9f22d17d48453b34963ca1d871d9f4b7f6435081d1661bf0a8b8247350",
+          "interventions": 734,
+          "peer_changes": 406,
+          "later_changes": 225
+        }
+      }
+    }
+  ]
+}
