@@ -1,0 +1,216 @@
+{
+  "dev_sha256": "2fe7ec1244ddb33cb73fbe93d6ae33c6fd6ed71f0b1af380f2c953c3f11845e8",
+  "sources": {
+    "concurrent/__init__.py": "40526297ebe3365fba98cdd976fa30f9feef3d9b6dc683408e58f7b5ac38b171",
+    "concurrent/benchmark.py": "013f2eac9a1d82e9459899eb6b7017651cac66bab21021a4349b66abf5f5654d",
+    "concurrent/data.py": "8e7354c6861e5c45574b12de3d60d392ef3d4a3cde2495b83c286456a73b6ea3",
+    "concurrent/env.py": "9367bb068604cce532fe8007855cd7157baf629f9d382333e874026344065088",
+    "concurrent/metrics.py": "badafbe16f1eff4e5baf9862da56c93a6f9c68391b29220bd5c06d87579d0665",
+    "concurrent/policy.py": "febbfbff4bb6f191880173b725c59cd54247bbe0d2983fb695c7cf78285f1f02",
+    "stream/env.py": "e30e26b50109123c5f039969a68f36bfb3bf9e144e8366a4dffc245d47fad8b4",
+    "stream/risk.py": "6f2267f68c59137cf726a72413c8eb68b34a94b395c4ef0f7974a8015f705f21",
+    "stream/policy.py": "f8fc5d98e92808b34aa493ae0775dd4c9c5934c8da05d3c6f8615a211b7aceb5",
+    "stream/data.py": "ff0b0246ded7fba2fa0163321da201d1003fc1273d2ff95e201c64d5fd0d831c",
+    "stream/prepare.py": "f12ac23a48aa04cce143452b3e68247f5c9c550910257b4a516220c5044a6eae",
+    "hierarchical/prepare.py": "18a98bbf5d2d679bb82210d7b1e9f1cdc5aef204393c89dcf46f0fe92cc1f2f3"
+  },
+  "dates": [
+    "2026-03-11",
+    "2026-04-18",
+    "2026-05-21",
+    "2026-06-30"
+  ],
+  "tasks": [
+    "slow",
+    "sparse"
+  ],
+  "seeds": [
+    11,
+    23,
+    37,
+    47,
+    61
+  ],
+  "tapes": [
+    29,
+    53,
+    83
+  ],
+  "policies": [
+    "risk_sl",
+    "priority_sl",
+    "risk_voi",
+    "veto",
+    "local",
+    "residual"
+  ],
+  "buckets": {
+    "tight": [
+      1,
+      6
+    ],
+    "medium": [
+      2,
+      3
+    ],
+    "open": null
+  },
+  "draws": 10000,
+  "cluster": "geographic zone within UTC day",
+  "primary": "tight and medium vs risk_sl, priority_sl and local for each date and task",
+  "stable": "Every primary loss contrast needs a positive lower 95% bound and 15/15 wins",
+  "simple": "Uncapped residual must exactly reproduce risk_sl action paths",
+  "expansion": "Compare residual vs veto, which may only query on a supervised request",
+  "fits": [
+    {
+      "task": "slow",
+      "seed": 11,
+      "rules": {
+        "voi": 6,
+        "risk_rl": 2,
+        "risk_sl": 89,
+        "risk_voi": 9
+      },
+      "worker": "a1a46e6c411b50438eaced64070d807b5018e694ff38657eaf722a180be4899b",
+      "reserve": {
+        "tight": "09bba42a7179fd0bb3c976cda16d5af8b10343c5768fb406387462bfd729a89d",
+        "medium": "ff089d2c9fd4771effec0f969e9157e0d872f2d8effe62880f96f76af5eb7f3f"
+      }
+    },
+    {
+      "task": "slow",
+      "seed": 23,
+      "rules": {
+        "voi": 6,
+        "risk_rl": 2,
+        "risk_sl": 40,
+        "risk_voi": 8
+      },
+      "worker": "b176f0028c38b3fa3887beeff0cc23660794fc3828b448fb1422c200f7ed3453",
+      "reserve": {
+        "tight": "99396ac860bcdf3d3dd713c1444776e2b984b436437f239ec4681c605448d3f2",
+        "medium": "d2b1b952e3827a90f5143feda020b3f336e2fd8009561da8ba3957c44bf732c6"
+      }
+    },
+    {
+      "task": "slow",
+      "seed": 37,
+      "rules": {
+        "voi": 6,
+        "risk_rl": 1,
+        "risk_sl": 85,
+        "risk_voi": 8
+      },
+      "worker": "484251cef8bd29bd3c22759b54470f921d4e11ff7ebe23795474706c7cec1b91",
+      "reserve": {
+        "tight": "fd585c0df7bc62057d41324c8595589d76cef148980651d9818aa1ba83b3d4f5",
+        "medium": "650b637d3e00f87b2c627482a4fd6b668b0bea7dad90d7ff341209430ee930bb"
+      }
+    },
+    {
+      "task": "slow",
+      "seed": 47,
+      "rules": {
+        "voi": 6,
+        "risk_rl": 1,
+        "risk_sl": 85,
+        "risk_voi": 8
+      },
+      "worker": "03bdcfe707bd01f3dde4b7e401e7c9c15f0048569a8217c17d32af47bee1936d",
+      "reserve": {
+        "tight": "5778f65013aaaf87337e0da186fd964955b8c68fd5770f003b7af7bdad1625ec",
+        "medium": "84996152ef44e673bf2076ffd2ca31618fa34a47686b1ae04d1e6d9dce0afab5"
+      }
+    },
+    {
+      "task": "slow",
+      "seed": 61,
+      "rules": {
+        "voi": 6,
+        "risk_rl": 0,
+        "risk_sl": 39,
+        "risk_voi": 6
+      },
+      "worker": "45b16ef6ed642b482f080d906a52c13d6624093ed28670ce78a1717728d86762",
+      "reserve": {
+        "tight": "2aca3c798d5ea93fb55168b81e7f95434a8146710f24b43aa3bc5d8215f7d1dc",
+        "medium": "e005fc6b5dae516fb4036e72efb002454af6bfcea9c6e5cd4d4b998574748bd2"
+      }
+    },
+    {
+      "task": "sparse",
+      "seed": 11,
+      "rules": {
+        "voi": 6,
+        "risk_rl": 4,
+        "risk_sl": 228,
+        "risk_voi": 7
+      },
+      "worker": "99dd64baae7393ee4f3d56b89b5671d9e6320f631da71124ae62aba2f4df31f1",
+      "reserve": {
+        "tight": "54e017f41429fe4c77666f42216d4f06dd066b0242bf55848cfad752cab667f6",
+        "medium": "8d39563477be8ba2c24195a303a98e0dc66213758153a04e0b16297530c123ce"
+      }
+    },
+    {
+      "task": "sparse",
+      "seed": 23,
+      "rules": {
+        "voi": 6,
+        "risk_rl": 2,
+        "risk_sl": 233,
+        "risk_voi": 8
+      },
+      "worker": "490f3ed92c6477c3d74b5bf67d7c5e0f684abea6ca8b053166d502d91ef53aac",
+      "reserve": {
+        "tight": "853e6b665623e28f66a975a407fea342e21e485629bfcef63a86cac45ae6e178",
+        "medium": "8c4ffa2bded8401a16e47a43ad1bebd251eae9509847e6232169a5f95dd272fc"
+      }
+    },
+    {
+      "task": "sparse",
+      "seed": 37,
+      "rules": {
+        "voi": 6,
+        "risk_rl": 2,
+        "risk_sl": 120,
+        "risk_voi": 8
+      },
+      "worker": "8044fdaa56d659cd3e49997612d48d849b4cceb34401f1bbe91329f4131da996",
+      "reserve": {
+        "tight": "6492b0f3f9b44d3e7ec7bcf16e7058c6bbaa9d6e105237ae8519811c5e2ad70b",
+        "medium": "71c014e70cc3da8e52c16679240ed0511658fd34f4d9b4dc96cccb641a3e8b69"
+      }
+    },
+    {
+      "task": "sparse",
+      "seed": 47,
+      "rules": {
+        "voi": 6,
+        "risk_rl": 3,
+        "risk_sl": 233,
+        "risk_voi": 7
+      },
+      "worker": "1a072c4195ce0da9833ed8b4716d83fc2d3e01a1e9a5f4ff15f2871bd210a93b",
+      "reserve": {
+        "tight": "e9bb3cfdee6f953ef44bf70cdff9b23b1efeb2df54646137322b91e99dcbca1b",
+        "medium": "1a38caab3fb809fcb386d7327b7791ca3cf871604e1f55865cb4f616c982c7a6"
+      }
+    },
+    {
+      "task": "sparse",
+      "seed": 61,
+      "rules": {
+        "voi": 6,
+        "risk_rl": 0,
+        "risk_sl": 165,
+        "risk_voi": 7
+      },
+      "worker": "841d0b6db4806495de8c55cf631d087b0073dd9952c1b82819be5f7a3af0a691",
+      "reserve": {
+        "tight": "7947e20fe5b0af04f81081ab01c5051e1bc52f58b581256e291682de3fbf485e",
+        "medium": "8a913f694b649a3380d3a5af28d34fb8dda4fa08a4a8676474f7f5a420ea30ae"
+      }
+    }
+  ]
+}
