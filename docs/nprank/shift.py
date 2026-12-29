@@ -4,6 +4,7 @@ from pathlib import Path
 
 import numpy as np
 
+from docs.nprank.calibration import trace
 from docs.nprank.verify import records
 from src.agent_rl.nprank import benchmark as b, rank
 
@@ -39,8 +40,11 @@ def evaluate(folder=b.ROOT):
                 spec = heads[key]["np"]
                 for tape in noise:
                     ref = params["sparse", p, b.SEEDS[0]]["np"]
-                    _, path = b.env.rollout(panel, "sparse", p, tape, tables["sparse"], ref,
-                                            cuts[key], trace=True)
+                    if stage == "calibration":
+                        path = trace(panel, "sparse", p, tables["sparse"], ref, tape)
+                    else:
+                        _, path = b.env.rollout(panel, "sparse", p, tape, tables["sparse"], ref,
+                                                cuts[key], trace=True)
                     value = rank.predict(rank.features(panel, path), spec["model"])[selected]
                     if stage == "test":
                         r = expected.pop((day, p, tape[1]))

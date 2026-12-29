@@ -9,6 +9,7 @@ from pathlib import Path
 
 import numpy as np
 
+from docs.nprank.calibration import examples
 from docs.nprank.verify import records
 from src.agent_rl.nprank import benchmark as b, rank
 
@@ -29,7 +30,7 @@ def thresholds(models):
     limits = {}
     for task, p in product(b.TASKS, b.PROFILES):
         ref = params[task, p, b.SEEDS[0]]["np"]
-        x, y, mask = rank.examples(days, task, p, tables[task], ref, 8120)
+        x, y, mask = examples(days, task, p, tables[task], ref)
         for arm in rank.ARMS:
             spec = heads[task, p][arm]
             score = rank.predict(x, spec["model"])

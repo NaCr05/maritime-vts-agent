@@ -5,7 +5,7 @@ import numpy as np
 import pytest
 from scipy.stats import binom
 
-from docs.nprank import breakdown, shift, thresholds, verify
+from docs.nprank import breakdown, calibration, shift, thresholds, verify
 from docs.preference.verify import compare
 from src.agent_rl.nprank import benchmark as b, data, metrics as m, rank
 from ui import nprank_page as page
@@ -14,6 +14,15 @@ from ui import nprank_page as page
 @pytest.fixture(scope="module")
 def study():
     return b.read_lock()
+
+
+def test_calibration_boundary_is_stable_at_machine_precision():
+    tied = np.array([.3, np.nextafter(.3, 1.), .4, .3 + 1e-9, .29])
+    assert set(calibration.top(tied, 3)) == {0, 2, 3}
+    assert set(calibration.top(tied, 2)) == {2, 3}
+    assert not len(calibration.top(tied, 0))
+    with pytest.raises(ValueError):
+        calibration.top(tied, 6)
 
 
 def test_new_dates_and_history():

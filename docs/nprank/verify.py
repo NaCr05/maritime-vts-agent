@@ -6,6 +6,7 @@ from pathlib import Path
 
 import numpy as np
 
+from docs.nprank.calibration import examples
 from docs.preference.verify import compare
 from docs.scheduling.verify import Ledger as OriginalLedger, roc_counts
 from docs.traffic.verify import check_path
@@ -64,7 +65,7 @@ def calibration(models):
     days = [rank.panel(d, shared) for d in rank.CAL]
     for task, p in product(b.TASKS, b.PROFILES):
         ref = params[task, p, b.SEEDS[0]]["np"]
-        x, y, mask = rank.examples(days, task, p, tables[task], ref, 8120)
+        x, y, mask = examples(days, task, p, tables[task], ref)
         for arm, spec in heads[task, p].items():
             scores = rank.predict(x, spec["model"])
             compare(spec["rule"], rank.calibrate(scores, y, mask))
