@@ -18,6 +18,12 @@ Built around **100 vessels and 131,907 CSV records**, this project connects loca
 
 ## Offline Agentic RL
 
+### Does planning across a full day help at equal query spend?
+
+Open **AIS 轨迹分析 → Agentic RL 回放 → 全日等额偏好调度** for the [11-day study](docs/preference/README.md). One dispatcher allocates queries across successive arrivals. Counterfactual actions face the same fleet and fault sequence through the end of the day. All six policies used exactly the same number of paid attempts within each of 660 matched comparisons.
+
+Across four task and budget settings, the full-day preference policy reduced the miss rate by 0.184 percentage points relative to supervised imitation, raised the false-alarm rate by 0.140 points and added 0.31 seconds of mean delay. Only the medium-budget sparse-report setting improved both rates on average against imitation. None of 20 comparisons met the [joint stability criterion](docs/preference/METHOD.md).
+
 ### Can ships exchange scarce query slots effectively?
 
 Open **AIS 轨迹分析 → Agentic RL 回放 → 额度交换与时序预测** for the [15-day NOAA AIS comparison](docs/exchange/README.md). A GRU estimates how granting a subset of concurrent requests affects the current fleet and later arrivals. The study uses 8,516 training windows from six historical months, 652 validation windows and 4,600 held-out vessels across 65 geographic cells.
