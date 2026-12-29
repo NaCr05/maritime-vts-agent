@@ -2,6 +2,8 @@
 
 Run from the repository root in a virtual environment.
 
+The [resource scheduling tests](../tests/test_scheduling_control.py) check that queries and stops are independent of classifier cutoffs, labels and scoring masks. The [paired checks](../tests/test_scheduling_metrics.py) cover ties, vetoes, background denominators and stability. The [release checks](../tests/test_scheduling_release.py) cover the frozen classifier, training replicas, fallback and an independently reconstructed path. Run `python -m docs.scheduling.verify` to check the [ten-day study](scheduling/README.md) offline. Use `--paths` to replay every distinct validation and test schedule.
+
 The [recurrent control tests](../tests/test_recurrent_control.py) check partial observations, recurrent gradients and adaptive risk prices. The [release checks](../tests/test_recurrent_release.py) reconstruct the frozen choices, held-out denominators, forecasts, paired contrasts and a full-day schedule with inverted scoring masks. Run `python -m docs.recurrent.verify` for the [seven-day study](recurrent/README.md). Add `--paths` to replay each distinct schedule and independently audit its ledger. Both modes work offline.
 
 The [full-traffic control tests](../tests/test_traffic_control.py) cover observation isolation, query budgets, capacity feedback, delayed settlement, ranking gradients and credit assignment. The [release tests](../tests/test_traffic_release.py) reconcile the frozen models, new-identity masks, dashboard and paired report. Run `python -m docs.traffic.verify` for the [six-day study](traffic/README.md). Add `--paths` to rerun every distinct schedule and independently reconstruct service, waiting and terminal charges.

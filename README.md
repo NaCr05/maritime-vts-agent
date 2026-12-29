@@ -18,6 +18,12 @@ Built around **100 vessels and 131,907 CSV records**, this project connects loca
 
 ## Offline Agentic RL
 
+### Can a scheduler reduce false alarms at matched recall?
+
+Open **AIS 轨迹分析 → Agentic RL 回放 → 固定召回与安全调度** for the [ten-day study](docs/scheduling/README.md). A frozen classifier scored 65,523 arrivals across March, April and May. Each scheduler spent the same number of queries at every step. The offline comparison matches recall at 90% for 8,191 previously unseen identities. A separate check uses the same development cutoff for every policy in each setting.
+
+Before fallback, the long-horizon policy was 37.80 seconds faster on average than supervised scheduling. Its matched false positive rate rose by 0.822 percentage points for unseen vessels and by 1.058 points for background traffic. No candidate passed the validation screen, so the guarded policy retained the supervised schedule in every setting. These tasks use low speed and sparse reporting as AIS proxies.
+
 ### Can a recurrent actor-critic protect both vessel groups and decide earlier?
 
 Open **AIS 轨迹分析 → Agentic RL 回放 → 循环策略与背景保护** for the [seven-day study](docs/recurrent/README.md). Seven policies used identical query counts at each step across 53,379 arrivals. Four adaptive Lagrange multipliers tracked miss and false positive rates for previously unseen and background vessels separately.
