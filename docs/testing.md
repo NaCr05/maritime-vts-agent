@@ -2,6 +2,8 @@
 
 Run from the repository root in a virtual environment.
 
+The [deadline tests](../tests/test_deadline_learning.py) cover time prices, failed queries, live limits, matched interventions and probability calibration. [Workflow checks](../tests/test_deadline_workflow.py) reject altered freezes and keep the smoke run on development data. The [release tests](../tests/test_deadline_release.py) check model selection, the dashboard and the common support of both query estimators. Follow the [replay guide](deadline/README.md) to audit every UTC allocation, including the budgets before the final arrival.
+
 The [task-return tests](../tests/test_cvar_learning.py) check tail-sensitive backups, two consecutive grants, paid failures, query pricing, missed-alert eligibility and credit reservation. [Workflow tests](../tests/test_cvar_workflow.py) protect the held-out dates. The [archive tests](../tests/test_cvar_release.py) check policy selection, all 240 dashboard comparisons and 300 return diagnostics. See the [offline reproduction guide](cvar/README.md) to replay the full evaluation and independently audit the trajectories.
 
 The [world model tests](../tests/test_world_control.py) branch a shared queue on different grants, verify the effect on planning, and check dual prices and action legality. The [workflow tests](../tests/test_world_benchmark.py) restrict smoke runs to development days. [Archive tests](../tests/test_world_release.py) verify data provenance, the calibration history, 210 dashboard comparisons and 300 forecast records. See the [reproduction steps](world/README.md) for the full offline run and independent source reconstruction.

@@ -18,6 +18,12 @@ Built around **100 vessels and 131,907 CSV records**, this project connects loca
 
 ## Offline Agentic RL
 
+### Can the agent save time and queries without missing more positives?
+
+Open **AIS 轨迹分析 → Agentic RL 回放 → 截止时间与两阶段查询** for the [deadline experiment](docs/deadline/README.md). The agent learns when a query is worth its cost, how much it can save and when to reserve a token for the next ship. Each zone must pay for queries and waiting from its arrivals so far.
+
+Across 20 limited-budget groups on 6,000 new AIS windows, the full policy spent **36.55% less on queries** and decided **1.86 minutes earlier** than the previous CVaR policy. Misses rose from **23.48% to 24.05%**, and false positives rose from 18.08% to 20.84%. None of the 100 primary comparisons met the [stability criteria](docs/deadline/lock.json). Planning showed the most promise on sparse reports. These are offline proxy tasks with simulated costs and faults.
+
 ### Can an agent miss fewer positives and decide sooner?
 
 Open **AIS 轨迹分析 → Agentic RL 回放 → 任务收益与 CVaR** for the [five-date evaluation](docs/cvar/README.md) on 6,000 fresh AIS windows. The model estimates the cost saved by granting a query. Training penalizes worst-decile loss and screens candidates against the residual policy's miss rate.
