@@ -18,6 +18,12 @@ Built around **100 vessels and 131,907 CSV records**, this project connects loca
 
 ## Offline Agentic RL
 
+### Can a learned stopping rule improve full-day ranking?
+
+Open **AIS 轨迹分析 → Agentic RL 回放 → 列表排序与提前终止** for the [six-day blind evaluation](docs/listwise/README.md). Seven policies made the same number of paid attempts in each of 360 matched groups covering 1,490 vessels. The full-day listwise policy and the supervised ranker used the same training slates, network architecture and learned stopping rule.
+
+Across four equally weighted settings, listwise preferences lowered the miss rate by 0.033 percentage points and the false-alarm rate by 0.042 points, but added 8.35 seconds of mean delay. Pooling all positive replays reversed the miss-rate result. With the listwise ranker fixed, enabling early stopping saved 23.64 seconds and raised the miss rate by 1.081 points. None of the 24 comparisons passed the [joint stability test](docs/listwise/METHOD.md).
+
 ### Does planning across a full day help at equal query spend?
 
 Open **AIS 轨迹分析 → Agentic RL 回放 → 全日等额偏好调度** for the [11-day study](docs/preference/README.md). One dispatcher allocates queries across successive arrivals. Counterfactual actions face the same fleet and fault sequence through the end of the day. All six policies used exactly the same number of paid attempts within each of 660 matched comparisons.
