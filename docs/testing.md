@@ -2,6 +2,8 @@
 
 Run from the repository root in a virtual environment.
 
+The [exchange tests](../tests/test_exchange_auction.py) exercise non-prefix grants, paid failures, six-step histories, paired outcomes and matched controls. [Gradient tests](../tests/test_exchange_gru.py) check the recurrent learner. [Ingestion tests](../tests/test_exchange_ingest.py) and [data tests](../tests/test_exchange_data.py) cover NOAA prefix extension, transport checks and vessel exclusions. The [offline release checks](../tests/test_exchange_release.py) reconcile granted calls with expenditure, pair forecast samples and check all fifteen days against the dashboard. Run the [independent path audit](exchange/README.md) after a full replay.
+
 The [credit tests](../tests/test_credit_causal.py) check paired grant interventions, queue isolation, failed attempts, displacement of later arrivals and the six-step horizon. [Workflow tests](../tests/test_credit_workflow.py) check selection and freeze integrity. [Release tests](../tests/test_credit_release.py) validate the policy grid, frozen thresholds, dashboard and matched prediction diagnostics. See the [replay guide](credit/README.md) for the independent action audit.
 
 The [deadline tests](../tests/test_deadline_learning.py) cover time prices, failed queries, live limits, matched interventions and probability calibration. [Workflow checks](../tests/test_deadline_workflow.py) reject altered freezes and keep the smoke run on development data. The [release tests](../tests/test_deadline_release.py) check model selection, the dashboard and the common support of both query estimators. Follow the [replay guide](deadline/README.md) to audit every UTC allocation, including the budgets before the final arrival.

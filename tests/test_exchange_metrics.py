@@ -2,11 +2,12 @@
 from collections import Counter
 import csv
 from itertools import product
+import json
 
 import numpy as np
 import pytest
 
-from docs.exchange import verify
+from docs.exchange import review, verify
 from src.agent_rl.exchange import metrics
 
 
@@ -138,9 +139,11 @@ def test_all_seven_policies_have_hard_prefix_limits():
 
 def test_audit_roster_and_grid_checks_use_only_synthetic_ship_days(tmp_path, monkeypatch):
     monkeypatch.setattr(verify, "DATA", tmp_path)
-    assert len(verify.DAYS) == 12 and len(verify.GRID) == 72
+    assert len(verify.DAYS) == 15 and len(verify.GRID) == 90
     assert verify.DAYS == tuple(sorted(set(verify.DAYS)))
-    assert {"2026-07-11", "2026-08-09", "2026-09-06"} <= set(verify.DAYS)
+    assert verify.DAYS == review.INITIAL + review.APPENDED
+    assert {"2026-07-11", "2026-08-09", "2026-09-06"} <= set(review.INITIAL)
+    assert review.APPENDED == ("2026-09-27", "2026-09-28", "2026-09-30")
     day = "2000-01-01"
     path = tmp_path / f"{day}.csv"
 
@@ -162,3 +165,47 @@ def test_audit_roster_and_grid_checks_use_only_synthetic_ship_days(tmp_path, mon
     for kwargs in (dict(n=99), dict(n=1201), dict(grid="40W124"), dict(start=6), dict(end=12)):
         with pytest.raises(AssertionError):
             verify.roster(day, write(**kwargs))
+
+
+def test_review_keeps_all_dates_when_appended_results_differ(tmp_path, capsys):
+    # The original dates all pass. One appended day misses the lower bound
+    # against joint on one panel, so the full experiment must fail.
+    spec = dict(dates=verify.DAYS, tasks=("slow", "sparse"), policies=metrics.POLICIES,
+                primary=("joint", "fixed_order", "linear", "myopic", "imitation"))
+    lock = tmp_path / "lock.json"
+    lock.write_text(json.dumps(spec), encoding="utf-8")
+    summary, paired = [], []
+    for day, task, profile, name in product(verify.DAYS, spec["tasks"], verify.BUCKETS, metrics.POLICIES):
+        key = dict(day=day, task=task, profile=profile)
+        limited = profile != "open"
+        delta = .1 if limited and name != metrics.FOCAL else 0.
+        summary.append(dict(**key, policy=name, cases=100, positives=40, loss=.5, cvar=1.,
+                            fnr=.1 + delta, fpr=.1 + delta, delay_minutes=30, queries=.1,
+                            query_cost=.003, safe=1, safe_runs=15))
+        if name != metrics.FOCAL:
+            fails = (day, task, profile, name) == (review.APPENDED[-1], "slow", "tight", "joint")
+            paired.append(dict(**key, policy=metrics.FOCAL, baseline=name, runs=15, ties=15,
+                               joint_wins=15 if limited else "", delta_fnr=delta, delta_fpr=delta,
+                               delta_loss=0., delta_delay_minutes=0., delta_queries=0., loss_lo=0.,
+                               delay_lo=0., query_lo=0., fnr_lo=0. if fails else delta, fpr_lo=delta))
+    for file, rows in (("summary.csv", summary), ("paired.csv", paired)):
+        with (tmp_path / file).open("w", encoding="utf-8", newline="") as stream:
+            writer = csv.DictWriter(stream, fieldnames=rows[0])
+            writer.writeheader()
+            writer.writerows(reversed(rows))  # Report membership follows the lock, not file order.
+    review.main(tmp_path)
+    output = capsys.readouterr().out
+    initial, other = output.split("Initial 12 dates")[1].split("Appended 3 dates")
+    appended, all_days = other.split("All 15 dates")
+    for group, total in ((initial, 720), (appended, 180)):
+        for name in ("joint", "myopic", "risk_sl"):
+            assert f"\n{name} " in group
+        assert f"joint runs {total}/{total}" in group
+    assert "Primary strict comparisons 240/240" in initial
+    assert "Primary strict comparisons 59/60" in appended
+    assert "Primary strict comparisons 299/300" in all_days
+    assert "Days passing every primary comparison 14/15" in all_days
+    assert "Overall stable advantage no" in all_days
+    lock.write_text(json.dumps(dict(spec, dates=review.INITIAL)), encoding="utf-8")
+    with pytest.raises(ValueError, match="appended dates"):
+        review.main(tmp_path)

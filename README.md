@@ -18,6 +18,12 @@ Built around **100 vessels and 131,907 CSV records**, this project connects loca
 
 ## Offline Agentic RL
 
+### Can ships exchange scarce query slots effectively?
+
+Open **AIS 轨迹分析 → Agentic RL 回放 → 额度交换与时序预测** for the [15-day NOAA AIS comparison](docs/exchange/README.md). A GRU estimates how granting a subset of concurrent requests affects the current fleet and later arrivals. The study uses 8,516 training windows from six historical months, 652 validation windows and 4,600 held-out vessels across 65 geographic cells.
+
+Compared with the previous credit policy on the same replays, query spending fell **31.44%** and mean delay changed by less than a second. Misses rose from 20.05% to 20.31% and false alarms fell from 20.94% to 20.91%. Removing the later-arrival term left every low-speed path unchanged. None of the 300 primary comparisons passed the stability test. The [protocol and coverage log](docs/exchange/METHOD.md) explains the short UTC sampling window, one date replacement and three additional dates decided before scoring.
+
 ### What does one ship's query cost the rest of the queue?
 
 Open **AIS 轨迹分析 → Agentic RL 回放 → 资源预测与多船信用分配** for the [resource-aware world model and credit assignment study](docs/credit/README.md). Matched grant and denial replays separate the requesting vessel's savings from effects on its peers and later arrivals. The model forecasts changes in resource balances and congestion over the next hour.
