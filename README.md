@@ -18,6 +18,12 @@ Built around **100 vessels and 131,907 CSV records**, this project connects loca
 
 ## Offline Agentic RL
 
+### Which scheduling action helps at matched recall?
+
+Open **AIS 轨迹分析 → Agentic RL 回放 → 等召回反事实调度** for the [counterfactual study](docs/nprank/README.md). Eight policies faced identical paid service at each step across 18,330 arrivals in six two-hour NOAA windows from July through September. A frozen Neyman–Pearson classifier with a pairwise ranking loss allowed separate tests of query allocation and early stopping.
+
+At 90% offline recall for unseen vessels, joint RL cut mean delay by 3.31 seconds and raised the false positive rate by 0.109 percentage points. No setting passed all stability and background protections. Under the actual historical cutoff, supervised scheduling reached only 9.80% recall for sparse reports on the tight budget. The [score audit](docs/nprank/shift.json) documents the failure before any recalibration.
+
 ### Can a scheduler reduce false alarms at matched recall?
 
 Open **AIS 轨迹分析 → Agentic RL 回放 → 固定召回与安全调度** for the [ten-day study](docs/scheduling/README.md). A frozen classifier scored 65,523 arrivals across March, April and May. Each scheduler spent the same number of queries at every step. The offline comparison matches recall at 90% for 8,191 previously unseen identities. A separate check uses the same development cutoff for every policy in each setting.
