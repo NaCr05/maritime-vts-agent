@@ -2,6 +2,8 @@
 
 Run from the repository root in a virtual environment.
 
+The [recurrent control tests](../tests/test_recurrent_control.py) check partial observations, recurrent gradients and adaptive risk prices. The [release checks](../tests/test_recurrent_release.py) reconstruct the frozen choices, held-out denominators, forecasts, paired contrasts and a full-day schedule with inverted scoring masks. Run `python -m docs.recurrent.verify` for the [seven-day study](recurrent/README.md). Add `--paths` to replay each distinct schedule and independently audit its ledger. Both modes work offline.
+
 The [full-traffic control tests](../tests/test_traffic_control.py) cover observation isolation, query budgets, capacity feedback, delayed settlement, ranking gradients and credit assignment. The [release tests](../tests/test_traffic_release.py) reconcile the frozen models, new-identity masks, dashboard and paired report. Run `python -m docs.traffic.verify` for the [six-day study](traffic/README.md). Add `--paths` to rerun every distinct schedule and independently reconstruct service, waiting and terminal charges.
 
 The [risk-aware release checks](../tests/test_asymmetric_release.py) reconstruct the two date cohorts, paired intervals, actual query counts, voluntary timing prefixes and dashboard summaries. Run `python -m docs.asymmetric.verify` for the [main study](asymmetric/README.md) and `python -m docs.asymmetric.sensitivity` for the post-hoc two-policy comparison. Both checks run offline.

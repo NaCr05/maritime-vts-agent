@@ -18,6 +18,12 @@ Built around **100 vessels and 131,907 CSV records**, this project connects loca
 
 ## Offline Agentic RL
 
+### Can a recurrent actor-critic protect both vessel groups and decide earlier?
+
+Open **AIS 轨迹分析 → Agentic RL 回放 → 循环策略与背景保护** for the [seven-day study](docs/recurrent/README.md). Seven policies used identical query counts at each step across 53,379 arrivals. Four adaptive Lagrange multipliers tracked miss and false positive rates for previously unseen and background vessels separately.
+
+Against supervised ranking with shared GRU forecasts, the constrained policy decided 6.20 seconds earlier on average for unseen vessels. Their false positive rate fell 2.849 percentage points and their miss rate rose 2.790 points. The background miss rate rose 2.244 points. Only two of five training seeds were faster on average. None of the four settings passed the joint stability test. These tasks use low speed and sparse reporting as AIS proxies.
+
 ### Can an actor-critic improve decisions under full traffic?
 
 Open **AIS 轨迹分析 → Agentic RL 回放 → 全船流联合调度** for the [six-day evaluation](docs/traffic/README.md). All 40,261 eligible arrivals competed for watch capacity and paid service. We scored 8,448 previously unseen identities. Four policies received and spent exactly the same number of queries at every ten-minute step.
