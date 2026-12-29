@@ -7,7 +7,9 @@ from urllib.request import Request, urlopen
 BASE = "https://noaaocm.blob.core.windows.net/ais/csv2/csv{year}/ais-{day}.csv.zst"
 BLOCK = 4 * 1024 ** 2
 COUNT = 14
-COUNTS = (COUNT, 18, 22, 26)
+# Continue 16 MiB extensions if minute coverage is still insufficient.
+# 232 MiB fits even the shortest object in the manifest.
+COUNTS = tuple(range(COUNT, 59, 4))
 # Azure ETag, byte length and whole-object MD5 from HEAD before evaluation.
 PINS = {
     "2025-07-12": ("0x8DE89A8F66C5FCF", 279420294, "aIAt8YQiQQpCVZc0d7JMlA=="),

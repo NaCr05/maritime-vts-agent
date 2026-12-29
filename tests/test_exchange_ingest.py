@@ -30,7 +30,7 @@ def _padded(text, size):
     return frame + struct.pack("<II", 0x184D2A50, gap) + bytes(gap)
 
 
-@pytest.mark.parametrize("count", [14, 18, 22, 26])
+@pytest.mark.parametrize("count", ingest.COUNTS)
 def test_complete_lines_only_and_buffer_check(monkeypatch, count):
     # Use two small concatenated Zstd frames in place of the two byte ranges.
     first = pd.DataFrame([_row(t) for t in range(ingest.FIRST, ingest.END)])
