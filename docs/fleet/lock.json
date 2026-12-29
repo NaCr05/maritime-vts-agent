@@ -1,0 +1,212 @@
+{
+  "days": [
+    "2026-06-23",
+    "2026-06-26",
+    "2026-06-29"
+  ],
+  "per_day": 720,
+  "size": 8,
+  "tasks": [
+    "slow",
+    "sparse"
+  ],
+  "budgets": [
+    2,
+    4,
+    16
+  ],
+  "policies": [
+    "risk_sl",
+    "risk_voi",
+    "quota",
+    "myopic",
+    "fleet_q",
+    "residual"
+  ],
+  "seeds": [
+    11,
+    23,
+    37,
+    47,
+    61
+  ],
+  "tapes": [
+    29,
+    53,
+    83
+  ],
+  "bootstrap_draws": 10000,
+  "primary": "Budgets 2 and 4, each day and task against risk_sl and quota",
+  "stable": "Positive lower paired 95% loss bounds and 15/15 loss wins on every primary contrast",
+  "simple": "Budget 16 requires exact action path equality with risk_sl",
+  "attribution": "Compare against myopic to isolate the future-budget term",
+  "code": {
+    "fleet/__init__.py": "a6729da68a7d13da116c5976d0a3bd675ad74ff81caffd41b751d86ece9075c6",
+    "fleet/benchmark.py": "8fbed42f184f1a33b5e16bf880dd43d72d292e741b33417327244d9ab2f35d72",
+    "fleet/env.py": "ffc0d77de33c7e237ecdf08bda3015c8fc808bd83d7228be54674b0797e1f303",
+    "fleet/metrics.py": "bc04ac4ee6c07b79c553534e9c2cc053a3ca623441b749bbdd31b4a8cf707314",
+    "fleet/policy.py": "24d5149829df70e6457e93befaae147aea0d42f92dfd887b6b73a36197ce1279",
+    "fleet/prepare.py": "04e4425e201eb286cfc9285e6c2f1d348a06c5b1821acce03a91bfa5e83efd8a",
+    "stream/env.py": "e30e26b50109123c5f039969a68f36bfb3bf9e144e8366a4dffc245d47fad8b4",
+    "stream/data.py": "ff0b0246ded7fba2fa0163321da201d1003fc1273d2ff95e201c64d5fd0d831c",
+    "stream/policy.py": "f8fc5d98e92808b34aa493ae0775dd4c9c5934c8da05d3c6f8615a211b7aceb5",
+    "stream/prepare.py": "f12ac23a48aa04cce143452b3e68247f5c9c550910257b4a516220c5044a6eae",
+    "stream/risk.py": "6f2267f68c59137cf726a72413c8eb68b34a94b395c4ef0f7974a8015f705f21"
+  },
+  "development": {
+    "train": "9ce56c894981e5c19b4f0e491f621246228da83b62c4e0c2bbc699bf38bdaeb2",
+    "validation": "5d5f824050355a05ab41de43703c54b47302e6668342e0256173513c8a96a696"
+  },
+  "fits": [
+    {
+      "task": "slow",
+      "seed": 11,
+      "rules": {
+        "voi": 6,
+        "risk_rl": 1,
+        "risk_sl": 84,
+        "risk_voi": 7
+      },
+      "decisions": {
+        "myopic": "352a6e1c1f4c293acfad65e3c933ec43704bbe0e93db2795c44ba54b188aa9c5",
+        "fleet_q": "352a6e1c1f4c293acfad65e3c933ec43704bbe0e93db2795c44ba54b188aa9c5",
+        "residual": "352a6e1c1f4c293acfad65e3c933ec43704bbe0e93db2795c44ba54b188aa9c5"
+      }
+    },
+    {
+      "task": "slow",
+      "seed": 23,
+      "rules": {
+        "voi": 6,
+        "risk_rl": 2,
+        "risk_sl": 125,
+        "risk_voi": 6
+      },
+      "decisions": {
+        "myopic": "902929de201181f8d33b97bf49bc0d613f266b7f389b72d9fb615008befac781",
+        "fleet_q": "a596ca73c50d21f709a489ba73713ca91d63f034e209a9abf688ef5247e8728d",
+        "residual": "c6746271a5e015f7bcba6373ed263d6d601ab1ae8118dc62ee22c95f06516fd5"
+      }
+    },
+    {
+      "task": "slow",
+      "seed": 37,
+      "rules": {
+        "voi": 6,
+        "risk_rl": 1,
+        "risk_sl": 80,
+        "risk_voi": 7
+      },
+      "decisions": {
+        "myopic": "8077f7c975dadb35e0c11a1ab7f9bcc8a61cb409772cb2ce0ff2b742278f5ccb",
+        "fleet_q": "3628b4c30dd440630264b6ad4cec7a36214d102f651a5687d6cb837f5f51a335",
+        "residual": "6538765409b197e0203fbd8941d2c386f4c3620a5f5a67c727a71484f834deec"
+      }
+    },
+    {
+      "task": "slow",
+      "seed": 47,
+      "rules": {
+        "voi": 6,
+        "risk_rl": 3,
+        "risk_sl": 80,
+        "risk_voi": 7
+      },
+      "decisions": {
+        "myopic": "edf576db1fcf4af5c3416def6cee6c50144693b843592a067009336df68fdd56",
+        "fleet_q": "f38749bbbcd13bb901741abda650d4a6d71685733762f9eaf9394c8b2ad4df16",
+        "residual": "b9cd5326464400b3bcd224691e7fa78235f0e101b2c037933cb00c703d0441b1"
+      }
+    },
+    {
+      "task": "slow",
+      "seed": 61,
+      "rules": {
+        "voi": 6,
+        "risk_rl": 1,
+        "risk_sl": 170,
+        "risk_voi": 6
+      },
+      "decisions": {
+        "myopic": "fcfde5f5b28eee1aebff3c92fc7e0e25f189eab047154175a1b0bed11fe83dc3",
+        "fleet_q": "e853431c1f909a31b083f4f5ca7cc976160612c2e9fd2eb2c87d317e68298c03",
+        "residual": "c1c0e3743bbc39f71421a39015cb792fc2ae1d88d1df315061101bb7c2216d88"
+      }
+    },
+    {
+      "task": "sparse",
+      "seed": 11,
+      "rules": {
+        "voi": 6,
+        "risk_rl": 4,
+        "risk_sl": 170,
+        "risk_voi": 10
+      },
+      "decisions": {
+        "myopic": "1032cadb6ea40b687ef6cfff313446aacf41fc33fe09aa1daf68d77142ca5b07",
+        "fleet_q": "ba253ccc2a7a97113d9e0747faf45dc25c41a014b606449d574f594f9d599215",
+        "residual": "3feafa062dc7fa93b81a7d7319977c4fd7fba92ba443000769971044ff420a44"
+      }
+    },
+    {
+      "task": "sparse",
+      "seed": 23,
+      "rules": {
+        "voi": 6,
+        "risk_rl": 4,
+        "risk_sl": 170,
+        "risk_voi": 9
+      },
+      "decisions": {
+        "myopic": "85b123ebf6454b781d5373db1ca924d963186d09ff123a2a436e29d20fad3acb",
+        "fleet_q": "efc0abd59b0b528688ec078150cf59c6fdd87d38fb6f19e5ae2c17825c9f74b5",
+        "residual": "85b123ebf6454b781d5373db1ca924d963186d09ff123a2a436e29d20fad3acb"
+      }
+    },
+    {
+      "task": "sparse",
+      "seed": 37,
+      "rules": {
+        "voi": 6,
+        "risk_rl": 3,
+        "risk_sl": 170,
+        "risk_voi": 9
+      },
+      "decisions": {
+        "myopic": "3cfba546503800ea48916ed1cc9a3823d262e094895404bc03348a73e6321178",
+        "fleet_q": "a1610d9f65409fb4299938325f27580fe44b6f84e34ac7e0c54d2ebc67a4fcd8",
+        "residual": "844e10be460c552bfc5f59bec59c7569101f8feda18848d3478d1c8f80e91c47"
+      }
+    },
+    {
+      "task": "sparse",
+      "seed": 47,
+      "rules": {
+        "voi": 6,
+        "risk_rl": 3,
+        "risk_sl": 170,
+        "risk_voi": 9
+      },
+      "decisions": {
+        "myopic": "694f8b68351b391659f25bde449c809bae2887e88b46c39f01c99131ab31c79f",
+        "fleet_q": "8f06f28b453c7644d9ec2e511226259ab8eff7b9e9f4aacaf0b7ea64ff651a2a",
+        "residual": "36baf29f7f0c9cf0fe8186b183896952e83f8fb3370f0332d61a40af72595f69"
+      }
+    },
+    {
+      "task": "sparse",
+      "seed": 61,
+      "rules": {
+        "voi": 6,
+        "risk_rl": 4,
+        "risk_sl": 170,
+        "risk_voi": 9
+      },
+      "decisions": {
+        "myopic": "d5a5e3d4988c2cf456fce3f8a8155928b79c14762576fe8401c71b0693904aae",
+        "fleet_q": "13c5a6e7ebbbcc8c09a9d2744c95be54f9891681b317c1da905d786ae5d496fd",
+        "residual": "52e5e1452789f552128ea621d2f5301d6a809fd15e96e638c70da8823560c3de"
+      }
+    }
+  ]
+}
