@@ -1,0 +1,62 @@
+{
+  "base": "https://huggingface.co/datasets/BigRatz/ais-2026-clean/resolve/1b24c8213765517918f8089015a19f05e36b11ba/clean/us/",
+  "january_sha256": {
+    "2026-01-14": "deffb2195230e51b1481fdc4fc452ab13f8f4707c3753bc08395b400f4cefdde",
+    "2026-01-15": "8c97f3ed594a8c330af42dbb81aa192e1c73157da4ad4bac339512ca10ba03a6",
+    "2026-01-16": "127e402b99c089a3011b2a454eb54beb820e52ec51334f39f1a04d30f3ffd4e4"
+  },
+  "verified_january": {
+    "train": 2400,
+    "validation": 500,
+    "winter": 700,
+    "pacific": 700
+  },
+  "distinct_panel_ids": 2160,
+  "panels": {
+    "2026-06-23": {
+      "rows": 10162887,
+      "candidates": 7817,
+      "excluded_january": 1858,
+      "excluded_earlier_days": 0,
+      "available": 5959,
+      "selected": 720,
+      "regions": {
+        "pacific": 194,
+        "east_gulf": 526
+      },
+      "observed_minutes": 37253,
+      "source_sha256": "cec409ef047243ee1ae12449749d05c9160899162090d482856ce062b94cdf0d",
+      "csv_sha256": "cbe774802bfb586bdac1b9ab76b8da61966eb3d98b9e8cd6129eb8109ed7969f"
+    },
+    "2026-06-26": {
+      "rows": 9400356,
+      "candidates": 8598,
+      "excluded_january": 1828,
+      "excluded_earlier_days": 387,
+      "available": 6383,
+      "selected": 720,
+      "regions": {
+        "east_gulf": 566,
+        "pacific": 154
+      },
+      "observed_minutes": 30408,
+      "source_sha256": "3bca4b8650b7dc066393b44a3b6e00f98d880d807546c34effac66c777ce4de7",
+      "csv_sha256": "933e5a943bfaadda573030f47a3cf7edd8fca6342d96c6b05b7e62ce27da2b8f"
+    },
+    "2026-06-29": {
+      "rows": 9999993,
+      "candidates": 8573,
+      "excluded_january": 1758,
+      "excluded_earlier_days": 698,
+      "available": 6117,
+      "selected": 720,
+      "regions": {
+        "pacific": 164,
+        "east_gulf": 556
+      },
+      "observed_minutes": 36261,
+      "source_sha256": "b7e1c4b263ea14ddc7c59be7ead3cfb1fc87ac04045d5dd071ab2607f210bc61",
+      "csv_sha256": "b68dd5b7aa7eea117c59cc3ae0f7e7248883b9e62a37f8d065f0deba8fdffe14"
+    }
+  }
+}
