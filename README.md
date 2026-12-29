@@ -18,6 +18,12 @@ Built around **100 vessels and 131,907 CSV records**, this project connects loca
 
 ## Offline Agentic RL
 
+### Can an actor-critic improve decisions under full traffic?
+
+Open **AIS 轨迹分析 → Agentic RL 回放 → 全船流联合调度** for the [six-day evaluation](docs/traffic/README.md). All 40,261 eligible arrivals competed for watch capacity and paid service. We scored 8,448 previously unseen identities. Four policies received and spent exactly the same number of queries at every ten-minute step.
+
+Across four task and budget settings, the joint actor-critic cut mean decision time by 18.42 seconds versus soft-label ranking. The miss rate fell by 0.034 percentage points and the false positive rate rose by 0.068 points. No setting passed the joint stability test. The sparse-reporting task still missed about 85% of positives. These are simulated AIS proxy tasks.
+
 ### Does risk-aware stopping help when voluntary queries also match?
 
 Open **AIS 轨迹分析 → Agentic RL 回放 → 风险早停与主动查询配平** for the [nine-date study](docs/asymmetric/README.md). All eight policies made the same number of voluntary and compulsory attempts in each of 540 offline comparisons. The study separates six full days before training from three four-hour windows after calibration.

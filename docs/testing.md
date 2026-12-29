@@ -2,6 +2,8 @@
 
 Run from the repository root in a virtual environment.
 
+The [full-traffic control tests](../tests/test_traffic_control.py) cover observation isolation, query budgets, capacity feedback, delayed settlement, ranking gradients and credit assignment. The [release tests](../tests/test_traffic_release.py) reconcile the frozen models, new-identity masks, dashboard and paired report. Run `python -m docs.traffic.verify` for the [six-day study](traffic/README.md). Add `--paths` to rerun every distinct schedule and independently reconstruct service, waiting and terminal charges.
+
 The [risk-aware release checks](../tests/test_asymmetric_release.py) reconstruct the two date cohorts, paired intervals, actual query counts, voluntary timing prefixes and dashboard summaries. Run `python -m docs.asymmetric.verify` for the [main study](asymmetric/README.md) and `python -m docs.asymmetric.sensitivity` for the post-hoc two-policy comparison. Both checks run offline.
 
 The [listwise ranking tests](../tests/test_listwise_ranking.py) check the ranking targets against explicit permutations and gradients against finite differences. [Stopping tests](../tests/test_listwise_stopping.py) check causal observations, paid failures and budget accounting. The [release checks](../tests/test_listwise_release.py) verify date eligibility, calibration, query counts, paired estimates and dashboard data. Run `python -m docs.listwise.verify` to audit the [six-day study](listwise/README.md) offline.
