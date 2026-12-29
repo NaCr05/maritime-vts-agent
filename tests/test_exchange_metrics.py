@@ -140,7 +140,7 @@ def test_audit_roster_and_grid_checks_use_only_synthetic_ship_days(tmp_path, mon
     monkeypatch.setattr(verify, "DATA", tmp_path)
     assert len(verify.DAYS) == 12 and len(verify.GRID) == 72
     assert verify.DAYS == tuple(sorted(set(verify.DAYS)))
-    assert {"2026-07-11", "2026-08-02", "2026-09-06"} <= set(verify.DAYS)
+    assert {"2026-07-11", "2026-08-09", "2026-09-06"} <= set(verify.DAYS)
     day = "2000-01-01"
     path = tmp_path / f"{day}.csv"
 

@@ -24,8 +24,8 @@ PINS = {
     "2026-07-11": ("0x8DF54A0CC1DA2A0", 300533174, "Ys2VjPlJyWp3dORFnnS2WA=="),
     "2026-07-16": ("0x8DF54A0DA519051", 303091454, "E+EqoC24yfzGcw536cbx/A=="),
     "2026-07-27": ("0x8DF54A0DB10EA5C", 315978079, "0LG9ZqSQqAmxWqug2+hDHw=="),
-    "2026-08-02": ("0x8DF54A0D7925BC5", 280664147, "sIrY0jsITi4KFft+ebC8kg=="),
     "2026-08-04": ("0x8DF54A0D8E78747", 281832871, "QN5NLHIEYcnrHxmHAqaxEw=="),
+    "2026-08-09": ("0x8DF54A0D53599DA", 279349009, "Mv3c3c4PO4JPoz4ksUi48A=="),
     "2026-08-15": ("0x8DF54A0D7705401", 303131361, "TA7IP44KO4HjXpgTFo4Shw=="),
     "2026-08-26": ("0x8DF54A0D06D6B14", 286690644, "TiEE6tQ+qkChinwJbrrHPg=="),
     "2026-09-04": ("0x8DF54A0DABEF231", 291011475, "QWVGp/YO64hKD0ZhR9x6Dw=="),
@@ -35,8 +35,16 @@ PINS = {
 }
 
 
+# Failed the coverage check before scoring. Kept only for the exclusion audit.
+REJECTED = {"2026-08-02": ("0x8DF54A0D7925BC5", 280664147, "sIrY0jsITi4KFft+ebC8kg==")}
+
+
+def _pin(day):
+    return PINS[day] if day in PINS else REJECTED[day]
+
+
 def validate(day, index, chunk, headers):
-    etag, length, checksum = PINS[day]
+    etag, length, checksum = _pin(day)
     start = index * BLOCK
     expected = f"bytes {start}-{start + BLOCK - 1}/{length}"
     if (not 0 <= index < max(COUNTS) or len(chunk) != BLOCK
@@ -66,7 +74,7 @@ def prefix(scratch: Path, day: str, count=None) -> bytes:
         else:
             start = index * BLOCK
             request = Request(url, headers={
-                "If-Match": f'"{PINS[day][0]}"',
+                "If-Match": f'"{_pin(day)[0]}"',
                 "Range": f"bytes={start}-{start + BLOCK - 1}",
                 "x-ms-version": "2022-11-02", "x-ms-range-get-content-md5": "true",
             })
