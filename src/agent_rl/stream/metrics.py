@@ -10,8 +10,9 @@ import numpy as np
 from ..hybrid.metrics import bootstrap, write_csv
 
 
-def _index(rows):
-    """Consume the rollout iterator once, retaining five doubles per decision."""
+def _index(rows, *, focal="rl", extra=()):
+    """Index paired runs once. Callers validate any additional numeric fields."""
+    width = 5 + len(extra)
     blocks = defaultdict(dict)
     vessels, targets, tapes = defaultdict(dict), defaultdict(dict), defaultdict(set)
     policies, seeds = set(), set()
@@ -38,23 +39,25 @@ def _index(rows):
         tapes[scenario].add(tape)
         # Offsets are shared by every policy and run in a split. A negative loss
         # marks a missing observation, even when the input is out of order.
-        offset = 5 * vessels[split].setdefault(vessel, len(vessels[split]))
+        offset = width * vessels[split].setdefault(vessel, len(vessels[split]))
         block = blocks[split, task, scenario]
         key = policy, seed, tape
         if key not in block:
             block[key] = array("d")
         data = block[key]
         values = loss, alert, tick, queries, failures
+        if extra:
+            values += tuple(row[name] for name in extra)
         if offset >= len(data):
             if offset > len(data):
                 data.extend(array("d", [-1]) * (offset - len(data)))
             data.extend(values)
         elif data[offset] < 0:
-            data[offset:offset + 5] = array("d", values)
+            data[offset:offset + width] = array("d", values)
         else:
             raise ValueError(f"Duplicate evaluation at record {number}")
-    if "rl" not in policies or len(policies) < 2:
-        raise ValueError("Need rl and at least one baseline")
+    if focal not in policies or len(policies) < 2:
+        raise ValueError(f"Need {focal} and at least one baseline")
     return blocks, vessels, targets, tapes, sorted(policies), sorted(seeds)
 
 
