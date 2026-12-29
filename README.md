@@ -18,6 +18,12 @@ Built around **100 vessels and 131,907 CSV records**, this project connects loca
 
 ## Offline Agentic RL
 
+### Does saving a query improve decisions on a shared clock?
+
+Open **AIS 轨迹分析 → Agentic RL 回放 → 多船并发调度** for a [four-month evaluation](docs/concurrent/README.md) on 4,800 held-out AIS windows. Tasks enter at historical UTC observation times and compete within geographic cells. Credits, refills, failures and monetary weights are simulated.
+
+With the same expanded action space, accounting for future demand reduced mean loss from **0.4508 to 0.4443** and queries by **8.98%** across the constrained panels. Mean loss improved in all eight sparse-report panels, but only five of eight low-speed panels. One of the 48 primary contrasts met both stability tests. Single-vessel value-of-information RL had lower overall loss but missed more positives. See the [frozen protocol](docs/concurrent/lock.json) and [paired results](docs/concurrent/paired.csv).
+
 ### When should an agent save a query for the next ship?
 
 Open **AIS 轨迹分析 → Agentic RL 回放 → 多船共享预算** to compare six policies. The [fleet benchmark](docs/fleet/README.md) freezes a residual policy on January data and evaluates it on 2,160 distinct vessel identifiers from three new June dates. Each queue has eight vessels. Their AIS windows come from historical data. Arrival order, query failures and costs are simulated.
