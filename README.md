@@ -18,6 +18,12 @@ Built around **100 vessels and 131,907 CSV records**, this project connects loca
 
 ## Offline Agentic RL
 
+### Can a world model reduce missed alerts within a shared budget?
+
+Open **AIS 轨迹分析 → Agentic RL 回放 → 世界模型与约束 RL** to compare eight policies across [five held-out AIS dates](docs/world/README.md). The planner learns how allocating a query changes the next queue. Constrained RL adjusts the cost of false alarms, waiting and queries on a separate calibration day.
+
+Across 5,911 windows, the limited-budget panels averaged **25.99% misses** versus **27.82%** for first-come risk-tuned supervision. Query cost fell 35.3% and average delay increased 2.41 minutes. The previous residual policy missed fewer positives (22.40%). The full policy met all limits in 19 of 20 panel means and 224 of 300 runs. Only **1 of 60** [primary contrasts](docs/world/paired.csv) passed the [frozen stability criteria](docs/world/lock.json). Historical AIS drives the replay. Budgets, costs and query failures are simulated.
+
 ### Does saving a query improve decisions on a shared clock?
 
 Open **AIS 轨迹分析 → Agentic RL 回放 → 多船并发调度** for a [four-month evaluation](docs/concurrent/README.md) on 4,800 held-out AIS windows. Tasks enter at historical UTC observation times and compete within geographic cells. Credits, refills, failures and monetary weights are simulated.

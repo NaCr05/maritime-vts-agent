@@ -2,6 +2,8 @@
 
 Run from the repository root in a virtual environment.
 
+The [world model tests](../tests/test_world_control.py) branch a shared queue on different grants, verify the effect on planning, and check dual prices and action legality. The [workflow tests](../tests/test_world_benchmark.py) restrict smoke runs to development days. [Archive tests](../tests/test_world_release.py) verify data provenance, the calibration history, 210 dashboard comparisons and 300 forecast records. See the [reproduction steps](world/README.md) for the full offline run and independent source reconstruction.
+
 The [concurrent replay tests](../tests/test_concurrent_env.py) exercise simultaneous requests, refill boundaries, isolation between zones, paid failures and delayed settlement. [Policy tests](../tests/test_concurrent_policy.py) check active queries, no-query alternatives, supervision parity and the effect of reserving a credit. [Release checks](../tests/test_concurrent_release.py) cross-check the frozen inputs, all 120 dashboard comparisons and the arrival-based traffic analysis. The [reproduction guide](concurrent/README.md) includes offline and source reconstruction commands.
 
 The [fleet tests](../tests/test_fleet_policy.py) cover the cost of saving a query for a later ship, failed calls, unused grants, supervision parity and the full-budget fallback. [Panel tests](../tests/test_fleet_prepare.py) and [paired statistics tests](../tests/test_fleet_metrics.py) use synthetic inputs. [Release checks](../tests/test_fleet_release.py) verify the freeze, archived panels, summaries and UI comparisons. See the [fleet reproduction guide](fleet/README.md).
