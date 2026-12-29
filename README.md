@@ -18,6 +18,12 @@ Built around **100 vessels and 131,907 CSV records**, this project connects loca
 
 ## Offline Agentic RL
 
+### Can an agent miss fewer positives and decide sooner?
+
+Open **AIS 轨迹分析 → Agentic RL 回放 → 任务收益与 CVaR** for the [five-date evaluation](docs/cvar/README.md) on 6,000 fresh AIS windows. The model estimates the cost saved by granting a query. Training penalizes worst-decile loss and screens candidates against the residual policy's miss rate.
+
+Across 20 limited-budget panels, the miss rate fell from **24.53% to 23.36%** and delay fell from **46.64 to 43.87 minutes** versus residual RL. False positives rose from 17.86% to 19.49%. Only 3 panels met all five constraints and none of the 80 [primary contrasts](docs/cvar/paired.csv) passed the [stability criteria](docs/cvar/METHOD.md). AIS histories are observed. Query costs, faults, budgets and alert tasks are simulated.
+
 ### Can a world model reduce missed alerts within a shared budget?
 
 Open **AIS 轨迹分析 → Agentic RL 回放 → 世界模型与约束 RL** to compare eight policies across [five held-out AIS dates](docs/world/README.md). The planner learns how allocating a query changes the next queue. Constrained RL adjusts the cost of false alarms, waiting and queries on a separate calibration day.

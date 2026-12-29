@@ -2,6 +2,8 @@
 
 Run from the repository root in a virtual environment.
 
+The [task-return tests](../tests/test_cvar_learning.py) check tail-sensitive backups, two consecutive grants, paid failures, query pricing, missed-alert eligibility and credit reservation. [Workflow tests](../tests/test_cvar_workflow.py) protect the held-out dates. The [archive tests](../tests/test_cvar_release.py) check policy selection, all 240 dashboard comparisons and 300 return diagnostics. See the [offline reproduction guide](cvar/README.md) to replay the full evaluation and independently audit the trajectories.
+
 The [world model tests](../tests/test_world_control.py) branch a shared queue on different grants, verify the effect on planning, and check dual prices and action legality. The [workflow tests](../tests/test_world_benchmark.py) restrict smoke runs to development days. [Archive tests](../tests/test_world_release.py) verify data provenance, the calibration history, 210 dashboard comparisons and 300 forecast records. See the [reproduction steps](world/README.md) for the full offline run and independent source reconstruction.
 
 The [concurrent replay tests](../tests/test_concurrent_env.py) exercise simultaneous requests, refill boundaries, isolation between zones, paid failures and delayed settlement. [Policy tests](../tests/test_concurrent_policy.py) check active queries, no-query alternatives, supervision parity and the effect of reserving a credit. [Release checks](../tests/test_concurrent_release.py) cross-check the frozen inputs, all 120 dashboard comparisons and the arrival-based traffic analysis. The [reproduction guide](concurrent/README.md) includes offline and source reconstruction commands.
