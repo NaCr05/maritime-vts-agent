@@ -18,6 +18,12 @@ Built around **100 vessels and 131,907 CSV records**, this project connects loca
 
 ## Offline Agentic RL
 
+### Can coverage calibration and safe scheduling protect background traffic?
+
+Open **AIS 轨迹分析 → Agentic RL 回放 → 覆盖校准与安全调度** or read the [forward evaluation](docs/coverage/README.md), [coverage correction](docs/coverage/CALIBRATION.md), [waiting limits](docs/coverage/CONTROL.md) and [source audit](docs/coverage/SOURCES.md).
+
+Ten policies shared the same paid query counts at every tick across 109,254 admissions in July–September 2026. One of 12 new dates exceeded the frozen missing-minute limit. Across the 11 eligible days, joint RL reduced sparse-task false positives for new vessels by 2.51 percentage points and delay by 14.90 seconds versus adaptive supervised scheduling. Background recall fell by 0.82 points. Compared with a guarded one-step policy, joint RL reduced false positives by 0.99 points with no reliable additional speedup. The observed false positive rate of 87.87% remains above the 80% research ceiling.
+
 ### Can spatial context reduce false alarms about sparse AIS reports?
 
 Open **AIS 轨迹分析 → Agentic RL 回放 → 时空建模与任务约束** or see the [nine-policy experiment](docs/spatial/README.md), [model](docs/spatial/MODEL.md) and [release protocol](docs/spatial/STATS.md). The study compares three matched Transformers and separately trained query-only, wait-only and joint policies under equal cumulative query budgets. Nine previously unused dates include one March day and eight April days.
