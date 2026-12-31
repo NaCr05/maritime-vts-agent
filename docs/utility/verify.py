@@ -4,7 +4,7 @@ from itertools import product
 from pathlib import Path
 
 from docs.preference.verify import compare
-from docs.utility import blocks, breakdown
+from docs.utility import blocks, breakdown, precision
 from src.agent_rl.stream.env import target
 from src.agent_rl.utility import benchmark as b, calibrate as c, data, metrics as m
 
@@ -75,7 +75,10 @@ def verify_revision():
 def verify(folder=b.ROOT, *, smoke=False, paths=False):
     verify_revision()
     fitted = b.check_lock()
-    compare(fitted[1],c.fit(fitted[0]))
+    proof = b.ROOT/"rounding.json"
+    assert b.digest(proof) == "fbde353a5de78f00b620f9f9a28b563918be3018574df93b6ed4e21ae83e051b"
+    native = precision.calibration(fitted[0],fitted[1],b._read(proof))
+    compare(native,c.fit(fitted[0]))
     audit = b.Audit() if paths else None
     for validation in (True, False):
         if validation:

@@ -109,3 +109,38 @@ def test_aggregate_cannot_replace_per_day_flooring():
             r["queries"] = r["quota"] = r["full_n"] // m.PROFILES[r["profile"]]
     with pytest.raises(ValueError,match="service quota"):
         m.validated(rows,b.blocks.DATES,b.SEEDS,b.TAPES,10,("rush",))
+
+
+def test_calibration_replay_certifies_ties_but_rejects_non_tie_drift():
+    from docs.utility import precision
+
+    y = np.array([True, False, True, False, True, False])
+    mask = np.array([True, True, False, False, False, False])
+    # The last negative can join a tied block or split off by one micro-unit.
+    raw = np.array([.84, .12, .77, .55, .81, .1200005])
+    other = raw.copy()
+    raw[-1] -= 2e-16
+    other[-1] += 2e-16
+    old = c.solve(raw.round(6), y, mask)
+    proof = precision.witness(raw,raw.round(6))
+    new = precision.check(other,other.round(6),y,mask,old,proof)
+    assert new["candidates"] == old["candidates"] + 1 and new["threshold"] == old["threshold"]
+    with pytest.raises(AssertionError):
+        precision.check(other,other.round(6),y,mask,dict(old,candidates=42),proof)
+    other[1] += .000001
+    with pytest.raises(AssertionError):
+        precision.check(other,other.round(6),y,mask,old,proof)
+
+
+def test_calibration_replay_rejects_crossing_a_frozen_boundary():
+    from docs.utility import precision
+
+    y = np.array([True, False, True, False])
+    mask = np.array([True, True, False, False])
+    raw = np.array([.84, .12, .7700005 + 2e-16, .55])
+    other = raw.copy()
+    other[2] -= 4e-16
+    old = c.solve(raw.round(6),y,mask)
+    proof = precision.witness(raw,raw.round(6))
+    with pytest.raises(AssertionError):
+        precision.check(other,other.round(6),y,mask,old,proof)
