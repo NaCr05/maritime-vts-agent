@@ -18,6 +18,12 @@ Built around **100 vessels and 131,907 CSV records**, this project connects loca
 
 ## Offline Agentic RL
 
+### Online conformal risk control and event-driven semi-Markov RL
+
+Open **AIS 轨迹分析 → Agentic RL 回放 → 在线风险控制与事件调度** or read the [blind evaluation](docs/event/README.md), [frozen design](docs/event/PROTOCOL.md) and [reproduction guide](docs/event/REPRODUCE.md).
+
+Ten of twelve new NOAA dates across July–September 2026 passed the predefined coverage filter. Ten policies shared identical per-tick query quotas over 93,588 admissions. On sparse reports, joint RL cut the first-seen false positive rate by 0.46 percentage points relative to one-step utility, leaving it at 85.41%. The first-seen delay difference was −0.34 seconds (95% paired interval −9.27 to +10.28). Background recall fell 0.23 points and delay rose 1.30 seconds. On slow movement, first-seen decisions came 35.31 seconds earlier but recall reached only 78.44%. No task and budget combination passed all stability checks.
+
 ### Can coverage calibration and safe scheduling protect background traffic?
 
 Open **AIS 轨迹分析 → Agentic RL 回放 → 覆盖校准与安全调度** or read the [forward evaluation](docs/coverage/README.md), [coverage correction](docs/coverage/CALIBRATION.md), [waiting limits](docs/coverage/CONTROL.md) and [source audit](docs/coverage/SOURCES.md).

@@ -18,6 +18,12 @@
 
 ## 离线 Agentic RL 实验
 
+### 在线共形风险控制与事件驱动的半马尔可夫 RL
+
+打开 **AIS 轨迹分析 → Agentic RL 回放 → 在线风险控制与事件调度**，或查看[独立盲测报告](docs/event/README.md)、[预先冻结的协议](docs/event/PROTOCOL.md)和[复现方法](docs/event/REPRODUCE.md)。
+
+2026 年 7 至 9 月的 12 个新日期中，2 天超出预定缺报上限。其余 10 天共 93,588 个船次，10 种策略逐时段配平查询。稀疏任务上，联合 RL 相比单步收益策略的首见误报率降低 0.46 个百分点，仍为 85.41%。首见平均快 0.34 秒，95% 区间为 −9.27 至 +10.28 秒。背景召回下降 0.23 个百分点，平均多等 1.30 秒。慢速任务平均快 35.31 秒，首见召回仅 78.44%。四个场景均未通过联合稳定性检验。
+
 ### 按接收条件校准和限制等待，能否保护背景船？
 
 打开 **AIS 轨迹分析 → Agentic RL 回放 → 覆盖校准与安全调度**，或查看[跨月盲测报告](docs/coverage/README.md)、[覆盖修正](docs/coverage/CALIBRATION.md)、[等待限制](docs/coverage/CONTROL.md)和[来源核验](docs/coverage/SOURCES.md)。
