@@ -118,6 +118,9 @@ def render_coverage():
     sample = "开发期验证" if validation else "独立盲测"
     st.caption(f"{sample} · {dates}。首见 {p['n']:,} 艘，背景 {p['full_n']-p['n']:,} 船次。"
                f"每种策略每轮实付 {p['quota']:,} 次查询，失败照常计费。")
+    if not validation:
+        st.caption("原计划 12 天。7 月 3 日连续缺报 32 分钟，超过 30 分钟的覆盖上限，未替换日期。"
+                   "7 月 29 日缺报 1 分钟，完整日复核另见研究报告。")
     st.markdown(f"#### {POLICIES[a]}的实际报警")
     columns = st.columns(4)
     for i, (role, label) in enumerate((("new", "首见"), ("background", "背景"))):

@@ -42,11 +42,11 @@ def test_policy_updates_and_head_masks():
 
 def test_reproduce_counts_intervals_and_display():
     (full,n),groups,rows = verify.verify()
-    assert (groups,rows) == (720,7200)
+    assert (groups,rows) == (660,6600)
     panels,monthly,draws = coverage_page._load()
     assert len(panels) == 4 and draws == 10000
     for cell in panels.values():
-        assert (cell["full_n"],cell["n"],cell["groups"]) == (full,n,180)
+        assert (cell["full_n"],cell["n"],cell["groups"]) == (full,n,165)
         assert cell["comparisons"][0]["control"] == "dual"
         assert cell["comparisons"][0]["candidate"] == "rl"
 

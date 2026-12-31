@@ -3,7 +3,7 @@ from pathlib import Path
 import re
 import subprocess
 
-from src.agent_rl.coverage.data import DAYS, PINS, check_dates
+from src.agent_rl.coverage.data import PLANNED as DAYS, PINS, check_dates
 
 BASE = "4a4117bfae54b570cbdfe9048e95442a652ded7c"
 ROOT = Path(__file__).resolve().parents[2]

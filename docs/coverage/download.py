@@ -58,5 +58,5 @@ if __name__ == "__main__":
     args = parser.parse_args()
     data.check_dates()
     args.scratch.mkdir(parents=True,exist_ok=True,mode=0o700)
-    for date in ([args.date] if args.date else data.DEV+data.DAYS):
+    for date in ([args.date] if args.date else data.DEV+data.PLANNED):
         print(date,fetch(date,args.scratch,args.workers),flush=True)

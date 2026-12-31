@@ -1,5 +1,6 @@
 """Recount fleet labels, rebuild calibration, restore updates and verify paired summaries."""
 import argparse
+from hashlib import sha256
 from itertools import product
 from pathlib import Path
 
@@ -40,9 +41,26 @@ def check_population(rows, days):
     return full,new
 
 
+def verify_freeze():
+    """Recover the original lock exactly, including the pre-amendment source tag."""
+    first = b.ROOT/"lock-predecode.json"
+    assert b.digest(first) == "8d29a05f5938a0d92079425f726a3683bb8e270b4d83f75f8219799a109d8185"
+    before,after = b._read(first),b._read(b.ROOT/"lock.json")
+    assert before["blind"] == list(data.PLANNED) and after["blind"] == list(data.DAYS)
+    assert [d for d in before["blind"] if d not in data.REJECTED] == after["blind"]
+    after["blind"] = before["blind"]
+    current = (data.DATA/"dev"/"manifest.json").read_text(encoding="utf8")
+    assert current.count(after["sources"]["data.py"]) == 1
+    old = current.replace(after["sources"]["data.py"],before["sources"]["data.py"])
+    after["development"] = sha256(old.encode()).hexdigest()
+    after["sources"]["data.py"] = before["sources"]["data.py"]
+    assert before == after
+
+
 def verify(folder=b.ROOT, *, smoke=False, paths=False):
     if not __debug__:
         raise RuntimeError("Verification requires assertions")
+    verify_freeze()
     fit = b.check_lock()
     compare(fit[1],b.c.fit(fit[0]))
     for validation in (True, False):

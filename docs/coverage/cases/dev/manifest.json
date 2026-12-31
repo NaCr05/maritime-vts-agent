@@ -4901,6 +4901,6 @@
     "archive": "https://noaaocm.blob.core.windows.net/ais/csv2/csv{year}/ais-{day}.csv.zst",
     "inherited": "577fccae9a2c97aa07568ed058a4fc15231b173a71bd8ba0f889b68fd2315fd5",
     "pins": "089a0532af352be7787956534d1582db6b827cec24d7293e7bda1e52e33baa50",
-    "source": "85fff13131eebd93d2dc335b5553475633a0b9723efddb554acc08895dc11b58"
+    "source": "f606080dd69879fd36bd72b44c667b489e5ed6a4e941fea431077022083ce48f"
   }
 }

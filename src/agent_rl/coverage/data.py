@@ -29,18 +29,31 @@ CAL = ("2026-03-18","2026-03-29","2026-04-10","2026-04-24")
 LEARN = ("2026-05-04","2026-05-19","2026-06-03","2026-06-12")
 VALID = ("2026-06-21","2026-06-28")
 DEV = TRAIN + CAL + LEARN + VALID
-DAYS = tuple("2026-"+d for d in "07-03 07-12 07-20 07-29 08-05 08-14 08-22 08-31 09-03 09-12 09-20 09-29".split())
+PLANNED = tuple("2026-"+d for d in "07-03 07-12 07-20 07-29 08-05 08-14 08-22 08-31 09-03 09-12 09-20 09-29".split())
+# The original 30-minute rule stopped decoding before scoring.
+# Publish the raw coverage failure separately and never substitute another date.
+REJECTED = _read(ROOT/"rejected.json")
+DAYS = tuple(d for d in PLANNED if d not in REJECTED)
 ROSTER = "coverage-development.json"
 PINS = _read(ROOT/"dates.json")
 MINUTES = 1440
 
 
 def check_dates():
-    if (tuple(sorted(set(DEV + DAYS))) != DEV + DAYS or set(PINS) != set(DEV + DAYS)
+    if (tuple(sorted(set(DEV + PLANNED))) != DEV + PLANNED or set(PINS) != set(DEV + PLANNED)
             or len({v[1] for v in PINS.values()}) != len(PINS)
-            or min(CAL) <= max(history.DEV) or set(history.DEV) & set(DEV + DAYS)
-            or Counter(d[:7] for d in DAYS) != {"2026-07":4, "2026-08":4, "2026-09":4}):
+            or min(CAL) <= max(history.DEV) or set(history.DEV) & set(DEV + PLANNED)
+            or Counter(d[:7] for d in PLANNED) != {"2026-07":4, "2026-08":4, "2026-09":4}):
         raise ValueError("Wrong forward split or duplicate source")
+    if (set(REJECTED) != {"2026-07-03"} or
+            digest(ROOT/"rejected.json") != "e6d5020ade968a80713eea3cdb9598d9a747281b2d2d1c73358d9e79202ffdc4"):
+        raise ValueError("Changed exclusion audit")
+    for obj in REJECTED.values():
+        try:
+            check_coverage(obj["coverage"])
+        except CoverageError:
+            continue
+        raise ValueError("Cannot exclude an eligible day")
 
 
 def verify_file(path, day):
@@ -100,6 +113,12 @@ def extract(frame, date):
     return [(v,*by_ship[v]) for v in order], matrix, coverage
 
 
+class CoverageError(ValueError):
+    def __init__(self, cov):
+        super().__init__("Invalid day coverage")
+        self.coverage = cov
+
+
 def check_coverage(cov):
     # Retain short gaps explicitly. Never fabricate messages or replace dates.
     hours, counts, missing = cov["hourly_min"], cov["hourly_vessel_minutes"], cov["missing"]
@@ -108,7 +127,7 @@ def check_coverage(cov):
             or {i//60 for i in missing} != {i for i,m in enumerate(hours) if m == 0}
             or any(n < 60*m for n,m in zip(counts, hours))
             or not sum(counts) == cov["vessel_minutes"] <= cov["rows"]):
-        raise ValueError("Invalid day coverage")
+        raise CoverageError(cov)
 
 
 def publish(date, source_sha256, rows, matrix, coverage, seen, folder):
@@ -188,6 +207,17 @@ def prepare(scratch, stage, lock=None):
             raise ValueError("Wrong lock before holdout decode")
         from .benchmark import check_lock
         check_lock()
+        for day,excluded in REJECTED.items():
+            path = private(scratch,f"ais-{day}.csv.zst")
+            if verify_file(path,day) != excluded["source_sha256"]:
+                raise ValueError("Rejected object changed")
+            try:
+                read_day(path,day)
+            except CoverageError as exc:
+                if exc.coverage != excluded["coverage"]:
+                    raise ValueError("Different rejection evidence") from exc
+            else:
+                raise ValueError("An excluded date now passes the guard")
         dev = manifest("dev")
         seen = _read_ids(roster,dev["identities_sha256"],dev["distinct_ids"])
     else:

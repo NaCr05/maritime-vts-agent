@@ -17,7 +17,10 @@ def sample(day):
 
 def test_forward_dates_and_whole_file(monkeypatch,tmp_path):
     d.check_dates()
-    assert max(d.DEV) < min(d.DAYS) and len(d.DAYS) == 12
+    assert max(d.DEV) < min(d.DAYS) and len(d.PLANNED) == 12
+    assert len(d.DAYS) == 11 and set(d.PLANNED)-set(d.DAYS) == {"2026-07-03"}
+    with pytest.raises(d.CoverageError):
+        d.check_coverage(d.REJECTED["2026-07-03"]["coverage"])
     assert len({k[:7] for k in d.TRAIN}) == 8
     f = tmp_path/"fake"
     f.write_bytes(b"abcdef")
