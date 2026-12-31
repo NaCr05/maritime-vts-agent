@@ -68,6 +68,7 @@ def test_actual_limits_calibration_and_roc_are_distinct(report):
     actual, intervals, wins, calibration, matched, roc, daily = [x.value for x in screen.dataframe]
     assert len(actual) == len(matched) == 8
     assert actual["稳定达标"][0] == "是" and actual["未见误报"][0] == "77.50%"
+    assert actual["未见报警占比"][0] == "80.00%" and actual["背景报警占比"][0] == "84.29%"
     assert matched["未见误报率"][0] == "45.00%"
     assert intervals["差值"][0] == "-2.500" and roc["差值"][0] == "-5.000"
     assert list(calibration["校准可行"]) == ["否", "否", "是"]

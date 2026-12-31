@@ -18,6 +18,12 @@ Built around **100 vessels and 131,907 CSV records**, this project connects loca
 
 ## Offline Agentic RL
 
+### Can better query timing curb near-universal alerts?
+
+See the [eight-policy evaluation](docs/utility/README.md), [protocol](docs/utility/METHOD.md) and [data split](docs/utility/SOURCES.md), or open **AIS 轨迹分析 → Agentic RL 回放 → 决策收益与双重约束**. We trained causal temporal Transformers, calibrated for recall and false positives in two vessel groups, and learned to schedule queries and waiting from full-day decision costs.
+
+On eight previously unused March and April dates, 5,585 of 50,609 staggered arrivals were new to the study. At the same paid query counts, the share of new vessels flagged fell from 94.25% with the previous RL system to 79.47%. With the new classifier held fixed, supervised scheduling already flagged 79.49%. RL raised new-vessel recall from 94.57% to 95.29% and cut average delay by 48.67 seconds. The false positive rate changed by −0.113 percentage points (paired 95% interval −0.380 to +0.124). None of the four settings consistently improved both outcomes while protecting returning vessels. The separate clustered-arrival analysis uses four exploratory date pairs because one day had no positive slow-speed cases among new vessels.
+
 ### Can active queries reduce delays while preserving recall?
 
 Open **AIS 轨迹分析 → Agentic RL 回放 → 自适应校准与信念状态** for the [seven-policy study](docs/belief/README.md) and [data manifest](docs/belief/SOURCES.md). We used 30 complete UTC days from one cleaned NOAA AIS release and held out eight unused dates in March and April. With Group DRO and thresholds conditioned on arrival load and waiting time, observed recall cleared 90% for both new and returning vessels in all eight settings. Under clustered arrivals, the tight-budget sparse-reporting classifier flagged every new vessel, including every negative.

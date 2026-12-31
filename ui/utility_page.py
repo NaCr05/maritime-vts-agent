@@ -139,6 +139,12 @@ def _scores(panel, pair):
         for role, label in POPULATIONS.items():
             record[label + "召回"] = _rate(panel["recall"][arm][role]["pooled"])
             record[label + "误报"] = _rate(panel["fpr"][arm][role]["pooled"])
+            n, positives = panel["n"], panel["positive"]
+            if role == "background":
+                n, positives = panel["full_n"]-n, panel["full_positive"]-positives
+            tp = positives * panel["recall"][arm][role]["pooled"]
+            fp = (n-positives) * panel["fpr"][arm][role]["pooled"]
+            record[label + "报警占比"] = _rate((tp + fp) / n)
             delay = "bg_delay_seconds" if role == "background" else "delay_seconds"
             record[label + "延迟（秒）"] = _number(row[delay], 2)
         for key, label in (("pooled", "总体达标"), ("stable", "稳定达标")):
@@ -173,9 +179,12 @@ def render_utility():
     st.caption(f"共 {days} 个{'双日组' if pooled else ' UTC 日期'}，{panel['n']:,} 个未见身份，"
                f"{panel['full_n']-panel['n']:,} 个背景船次。每策略每轮实付查询 {panel['quota']:,} 次，失败计费。"
                "两种到达场景可能重叠。低速与报告稀疏是 AIS 代理标签。")
+    if pooled:
+        st.caption("3 月 18 日集中到达的 17 艘首见船没有慢速正例，该组当天召回率无定义。"
+                   "这里按相邻测试日组成四个双日组做补充分析，逐日独立计费，无法判断逐日稳定性。")
     st.markdown(f"#### {POLICIES[candidate]}的实际报警结果")
     st.caption("实验要求未见组和背景组各自达到召回率 ≥ 90%、误报率 ≤ 80%。"
-               "误报率以负例为分母。80% 是本次研究的实验上限，不代表实际值班的可接受水平。")
+               "报警占比以全部船次为分母，误报率以负例为分母。80% 是本次研究的实验上限，不代表实际值班的可接受水平。")
     cols = st.columns(4)
     for i, (role, label) in enumerate(POPULATIONS.items()):
         recall, fpr = panel["recall"][candidate][role], panel["fpr"][candidate][role]
