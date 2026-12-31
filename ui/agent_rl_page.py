@@ -22,6 +22,7 @@ from ui.preference_page import render_preference
 from ui.recurrent_page import render_recurrent
 from ui.risk_page import render_risk
 from ui.scheduling_page import render_scheduling
+from ui.spatial_page import render_spatial
 from ui.stream_page import render_stream
 from ui.traffic_page import render_traffic
 from ui.utility_page import render_utility
@@ -82,8 +83,11 @@ def render_agent_rl_page(loader):
                     "任务收益与 CVaR", "截止时间与两阶段查询", "资源预测与多船信用分配", "额度交换与时序预测",
                     "全日等额偏好调度", "列表排序与提前终止", "风险早停与主动查询配平", "全船流联合调度",
                     "循环策略与背景保护", "固定召回与安全调度", "等召回反事实调度", "自适应校准与信念状态",
-                    "决策收益与双重约束"]
+                    "决策收益与双重约束", "时空建模与任务约束"]
     environment = st.radio("实验环境", environments, horizontal=True, key="rl_environment")
+    if environment == "时空建模与任务约束":
+        render_spatial()
+        return
     if environment == "决策收益与双重约束":
         render_utility()
         return
