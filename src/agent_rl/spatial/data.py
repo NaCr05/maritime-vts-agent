@@ -1,9 +1,13 @@
 """Admit all remaining new dates after development. Do not decode until freeze."""
 import argparse
 import csv
+from hashlib import sha256
 from collections import Counter
 from pathlib import Path
 from tempfile import TemporaryDirectory
+
+import numpy as np
+import pandas as pd
 
 from ..belief import data as source, split
 from ..concurrent.data import _case_id, digest
@@ -20,6 +24,49 @@ ROOT = context.ROOT
 DATA = ROOT/"cases"
 PINS = _read(ROOT/"dates.json")
 DAYS = tuple(sorted(PINS))
+# After the original coverage guard stopped ingestion, audit the exact gap.
+# Never synthesize AIS reports or pretend this date is a complete UTC day.
+GAP_DAY = "2026-04-27"
+GAP = list(range(482,487))
+COMPLETE = tuple(d for d in DAYS if d != GAP_DAY)
+
+
+def check_coverage(date, cov):
+    hourly = cov["hourly_min"]
+    expected = GAP if date == GAP_DAY else []
+    if (len(hourly) != 24 or cov.get("missing_utc_minutes",[]) != expected
+            or [h for h,v in enumerate(hourly) if v == 0] != sorted({i//60 for i in expected})
+            or cov["minute_min"] != min(hourly) or min(hourly) < 0
+            or cov["vessel_minutes"] != sum(cov["hourly_vessel_minutes"])):
+        raise ValueError("Unexpected UTC coverage")
+
+
+def read_day(path,date):
+    if date != GAP_DAY:
+        return source._read_day(path,date)
+    import pyarrow.parquet as pq
+    counts = np.zeros(1440,dtype=np.int64)
+    origin = pd.Timestamp(date,tz="UTC")
+    admitted,rows = [],0
+    with pq.ParquetFile(path) as f:
+        for frame in source.ingest._frames(f):
+            stamps = pd.to_datetime(frame.base_date_time,utc=True)
+            if not ((stamps >= origin) & (stamps < origin+pd.Timedelta(days=1))).all():
+                raise ValueError("Timestamps outside declared UTC date")
+            rows += len(frame)
+            for vessel in source._minutes(frame,origin):
+                counts[vessel[1]] += 1
+                chosen = source.ingest._window(date,*vessel)
+                if chosen is not None:
+                    admitted.append(chosen)
+    hourly = counts.reshape(24,60)
+    coverage = dict(rows=rows,vessel_minutes=int(counts.sum()),minute_min=int(counts.min()),
+                    minute_median=float(np.median(counts)),hourly_min=hourly.min(1).tolist(),
+                    hourly_vessel_minutes=hourly.sum(1).tolist(),
+                    minute_sha256=sha256(counts.astype("<i8").tobytes()).hexdigest(),
+                    missing_utc_minutes=np.flatnonzero(counts == 0).tolist())
+    check_coverage(date,coverage)
+    return {"day":admitted},coverage
 
 
 def check_dates():
@@ -47,9 +94,8 @@ def manifest(folder=DATA):
     for d in DAYS:
         row = info["panels"][d]
         cov = row["coverage"]
+        check_coverage(d,cov)
         if (row["previous"] != n or row["source_sha256"] != PINS[d][0]
-                or len(cov["hourly_min"]) != 24 or min(cov["hourly_min"]) < 1
-                or min(cov["hourly_min"]) != cov["minute_min"]
                 or row["scored"]+row["repeats"] != row["candidates"]
                 or digest(folder/"context"/f"{d}.csv") != row["context_sha256"]):
             raise ValueError("Invalid coverage, context, source or identity counts")
@@ -71,7 +117,7 @@ def admit(date, path, seen, folder):
     sha, size = PINS[date]
     if path.stat().st_size != size or raw_digest(path) != sha:
         raise ValueError("Unexpected day file")
-    pools, coverage = source._read_day(path,date)
+    pools, coverage = read_day(path,date)
     rows = pools["day"]
     order = sorted(rows,key=lambda r:_rank(date,r[0]))
     ids = {v for v,*_ in rows}

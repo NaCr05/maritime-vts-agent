@@ -4,6 +4,7 @@ from itertools import product
 from pathlib import Path
 
 from docs.preference.verify import compare
+from docs.spatial import sensitivity
 from src.agent_rl.spatial import benchmark as b, data, metrics as m
 from src.agent_rl.stream.env import target
 
@@ -57,6 +58,11 @@ def check_baselines(rows):
 
 def verify(folder=b.ROOT, *, smoke=False, paths=False):
     fit = b.check_lock()
+    original = b.ROOT/"lock-predecode.json"
+    assert b.digest(original) == "5c8ca4bcd54b13d96a7a67c7b30331d7b11c0eb261ac458b3f48ffa4c3f90af8"
+    before,after = b._read(original),b._read(b.ROOT/"lock.json")
+    before["sources"]["data.py"] = after["sources"]["data.py"]
+    assert before == after
     compare(fit[1], b.c.fit(fit[0]))
     for validation in (True,False):
         if validation:
@@ -77,6 +83,8 @@ def verify(folder=b.ROOT, *, smoke=False, paths=False):
                 for r in b.batch((date,fit,seeds,tapes)):
                     compare(expected.pop(key(r)),r)
             assert not expected
+    if not smoke:
+        compare(b._read(folder/"sensitivity.json"),sensitivity.analyze(rows))
     return total,len(rows)//len(m.POLICIES),len(rows)
 
 
