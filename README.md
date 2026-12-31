@@ -18,6 +18,12 @@ Built around **100 vessels and 131,907 CSV records**, this project connects loca
 
 ## Offline Agentic RL
 
+### Can active queries reduce delays while preserving recall?
+
+Open **AIS 轨迹分析 → Agentic RL 回放 → 自适应校准与信念状态** for the [seven-policy study](docs/belief/README.md) and [data manifest](docs/belief/SOURCES.md). We used 30 complete UTC days from one cleaned NOAA AIS release and held out eight unused dates in March and April. With Group DRO and thresholds conditioned on arrival load and waiting time, observed recall cleared 90% for both new and returning vessels in all eight settings. Under clustered arrivals, the tight-budget sparse-reporting classifier flagged every new vessel, including every negative.
+
+Across 51,355 staggered arrivals, belief-state RL reduced mean delay for new vessels from 1,013.30 to 1,007.67 seconds at identical per-tick query counts and with the same classifier. The false positive rate rose from 93.74% to 93.80% for new vessels and by 0.134 percentage points for returning vessels. None of the four task and budget combinations met the full stability criteria.
+
 ### Which scheduling action helps at matched recall?
 
 Open **AIS 轨迹分析 → Agentic RL 回放 → 等召回反事实调度** for the [counterfactual study](docs/nprank/README.md). Eight policies faced identical paid service at each step across 18,330 arrivals in six two-hour NOAA windows from July through September. A frozen Neyman–Pearson classifier with a pairwise ranking loss allowed separate tests of query allocation and early stopping.

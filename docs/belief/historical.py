@@ -3,16 +3,47 @@ import argparse
 from itertools import product
 from pathlib import Path
 
-from src.agent_rl.belief import benchmark as b, fit, metrics as m
+import numpy as np
+
+from src.agent_rl.belief import benchmark as b, fit, flow, metrics as m, model
 from src.agent_rl.nprank import benchmark as legacy, data as history
+
+
+def margins(panel, day, models):
+    """Inspect the original failure at fixed supervision, without replicating seeds."""
+    _, tables, laws, heads, _ = models
+    task, profile = "sparse", "tight"
+    spec = heads[task, profile]
+    rules = np.array([r["threshold"] for r in spec["adaptive"]])
+    for tape in b.TAPES:
+        key = [int(day.replace("-", "")), tape]
+        _, path = flow.rollout(panel, task, profile, key, tables[task], laws[task],
+                               flow.SUPERVISED)
+        select = panel.day.scored
+        cut = rules[model.context(panel.day, path.stop)]
+        score, alerts = model.classify(panel, task, path, spec, "adaptive")
+        assert np.array_equal(alerts, score >= cut)
+        yield np.column_stack((panel.day.labels[task], path.stop == 0, score-cut))[select]
+
+
+def diagnose(samples):
+    positive, immediate, delta = np.concatenate(samples).T
+    result = {}
+    for name, mask in (("positive", positive == 1), ("negative", positive == 0)):
+        early = mask & (immediate == 1)
+        result[name] = dict(n=int(mask.sum()), alarms=int(np.sum(delta[mask] >= 0)),
+                            immediate=int(early.sum()), immediate_alarms=int(np.sum(delta[early] >= 0)),
+                            min_margin=float(delta[mask].min()), median_margin=float(np.median(delta[mask])))
+    return result
 
 
 def evaluate(auditor=None):
     models = b.read_lock()
     old = b.read(legacy.ROOT/"report.json")
-    rows = []
+    rows, samples = [], []
     for d in legacy.DAYS:
         panel = fit.encoder.encode(fit.prior.prepare(history.load(d)), models[0])
+        samples.extend(margins(panel, d, models))
         rows.extend(b.evaluate(panel,d,"rush",models,b.SEEDS,b.TAPES,auditor))
         print("Historical only",d,len(rows),flush=True)
     # These windows and flags were used to diagnose the original failure.
@@ -34,7 +65,7 @@ def evaluate(auditor=None):
     return dict(previous_sha256=b.digest(legacy.ROOT/"report.json"),
                 source_sha256=b.digest(legacy.ROOT/"cases/blind.json"),
                 freeze=b.digest(b.ROOT/"lock.json"),dates=list(legacy.DAYS),
-                runs=len(rows),panels=summary)
+                runs=len(rows),panels=summary, sparse_tight_adaptive=diagnose(samples))
 
 
 if __name__ == "__main__":
