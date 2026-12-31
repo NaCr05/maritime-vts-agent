@@ -5,7 +5,7 @@ from itertools import product
 from pathlib import Path
 
 from docs.belief import ledger as old_audit
-from docs.utility import breakdown
+from docs.utility import blocks, breakdown
 from ..belief import benchmark as previous, flow as old, model, split
 from ..concurrent.data import digest
 from ..traffic.benchmark import write
@@ -22,7 +22,7 @@ def protocol(folder=ROOT):
     files = [folder/"temporal.json", folder/"calibration.json"]
     files += [folder/f"policy-{t}-{p}.json" for t,p in product(m.TASKS,m.PROFILES)]
     return dict(sources={p.name:digest(p) for p in sorted(package.glob("*.py"))},
-                audits={name:digest(ROOT/name) for name in ("ledger.py","breakdown.py")},
+                audits={name:digest(ROOT/name) for name in ("ledger.py","breakdown.py","blocks.py")},
                 belief=digest(previous.ROOT/"lock.json"), prior_ledger=digest(old_audit.__file__),
                 pins=digest(ROOT/"dates.json"), artifacts={p.name:digest(p) for p in files},
                 train=list(split.TRAIN), calibration=list(split.CAL), learning=list(split.LEARN),
@@ -56,7 +56,7 @@ def check_lock(folder=ROOT):
     return learned(folder)
 
 
-def evaluate(group, d, z, fitted, seeds, tapes, audit):
+def evaluate(group, d, z, fitted, seeds, tapes, audit, *, measure=old.evaluate):
     models,rules,values,policies = fitted
     _,tables,laws,heads,original,_ = models
     panel = group.base
@@ -78,14 +78,14 @@ def evaluate(group, d, z, fitted, seeds, tapes, audit):
                         else:
                             score = c.decision(group,t,path,table,a)
                             pred = (score, score >= rule[a]["threshold"])
-                        value = old.evaluate(panel.day,t,row,path,*pred)
+                        value = measure(panel.day,t,row,path,*pred)
                     elif a == "prior_rl":
                         actor = original[t,p,seed]["rl"]
                         row,path = old.rollout(panel,t,p,tape,table,law,actor,trace=audit is not None)
                         if audit is not None:
                             audit.supervised(panel,t,p,tape,table,law,actor,row,path)
                         pred = model.classify(panel,t,path,heads[t,p],"adaptive")
-                        value = old.evaluate(panel.day,t,row,path,*pred)
+                        value = measure(panel.day,t,row,path,*pred)
                     elif a in ("voi","rl"):
                         actor = flow.MYOPIC if a=="voi" else policies[t,p,seed]
                         utility = values[t,p]
@@ -93,7 +93,8 @@ def evaluate(group, d, z, fitted, seeds, tapes, audit):
                                                 trace=audit is not None)
                         if audit is not None:
                             audit.utility(group,t,p,tape,table,law,utility,actor,row,path)
-                        value = control.settle(group,t,table,utility,row,path)
+                        score = c.decision(group,t,path,table,"dual")
+                        value = measure(panel.day,t,row,path,score,score >= utility.cut)
                     else:
                         raise ValueError(a)
                     if a in m.SUPERVISED or a == "voi":
@@ -127,8 +128,8 @@ def _batch(job):
     return rows,count
 
 
-def replay(fitted, days, seeds, tapes, workers, audit):
-    jobs = [(d,z,fitted,seeds,tapes,audit) for d,z in product(days,m.MODES)]
+def replay(fitted, days, seeds, tapes, workers, audit, modes=m.MODES):
+    jobs = [(d,z,fitted,seeds,tapes,audit) for d,z in product(days,modes)]
     if workers == 1:
         batches = list(map(_batch,jobs))
     else:
@@ -162,12 +163,29 @@ def run(output, workers, smoke=False, audit=True):
     days,seeds,tapes = (split.VALID[:2],SEEDS[:1],TAPES[:2]) if smoke else (DAYS,SEEDS,TAPES)
     if output.exists():
         raise FileExistsError(output)
-    rows = replay(fitted,days,seeds,tapes,workers,audit)
-    draws = 100 if smoke else m.DRAWS
-    report = m.summarize(rows,days,seeds,tapes,draws)
-    detail = breakdown.evaluate(rows,days,seeds,tapes,draws)
+    if smoke:
+        rows = replay(fitted,days,seeds,tapes,workers,audit)
+        report = m.summarize(rows,days,seeds,tapes,100)
+        detail = breakdown.evaluate(rows,days,seeds,tapes,100)
+    else:
+        rows = replay(fitted,days,seeds,tapes,workers,audit,modes=("day",))
+        jobs = [(pair,fitted,audit) for pair in blocks.PAIRS]
+        if workers == 1:
+            batches = list(map(blocks.batch,jobs))
+        else:
+            with ProcessPoolExecutor(max_workers=workers) as pool:
+                batches = list(pool.map(blocks.batch,jobs))
+        daily = []
+        for combined,count,events in batches:
+            if audit and count != 2*len(m.TASKS)*len(m.PROFILES)*len(tapes)*(2+2*len(seeds)):
+                raise ValueError("Incomplete stress ledger")
+            rows.extend(combined)
+            daily.extend(events)
+        report,detail = blocks.summarize(rows,seeds,tapes)
     check_lock()
     output.mkdir(parents=True)
+    if not smoke:
+        previous.write_rows(output/"rush-daily.csv",daily)
     for z,t,p in product(m.MODES,m.TASKS,m.PROFILES):
         previous.write_rows(output/f"runs-{z}-{t}-{p}.csv",
                             [r for r in rows if (r["mode"],r["task"],r["profile"]) == (z,t,p)])

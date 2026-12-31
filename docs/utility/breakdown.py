@@ -8,13 +8,13 @@ from src.agent_rl.scheduling.metrics import bootstrap, fields
 from src.agent_rl.utility import metrics as m
 
 
-def evaluate(rows, days, seeds, tapes, draws=m.DRAWS):
+def evaluate(rows, days, seeds, tapes, draws=m.DRAWS, *, modes=m.MODES):
     """Pool counts within a scenario before giving each scenario equal weight."""
     days, seeds, tapes = tuple(days), tuple(seeds), tuple(tapes)
-    _, arrays = m.validated(rows, days, seeds, tapes, draws)
+    _, arrays = m.validated(rows, days, seeds, tapes, draws, modes)
     weights = bootstrap(len(days), draws)
     results = {}
-    for mode in m.MODES:
+    for mode in modes:
         values, replicas, detail, runs = {}, {}, {}, {}
         for arm in m.POLICIES:
             # The underlying trial axis runs in seed-major, tape-minor order.

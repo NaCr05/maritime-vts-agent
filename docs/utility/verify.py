@@ -4,7 +4,7 @@ from itertools import product
 from pathlib import Path
 
 from docs.preference.verify import compare
-from docs.utility import breakdown
+from docs.utility import blocks, breakdown
 from src.agent_rl.stream.env import target
 from src.agent_rl.utility import benchmark as b, calibrate as c, data, metrics as m
 
@@ -38,11 +38,42 @@ def population(rows,days):
         assert 0 <= r["immediate_miss"] <= min(r["immediate_pos"],r["miss"])
         assert 0 <= r["immediate_pos"] <= min(r["positive"],r["immediate"])
         assert r["immediate"] <= min(r["n"],r["full_immediate"])
-        assert 0 <= r["roc_threshold"] <= 1 and 0 <= r["roc_tie"] <= 1
+        if "roc_threshold" in r:
+            assert 0 <= r["roc_threshold"] <= 1 and 0 <= r["roc_tie"] <= 1
     return totals
 
 
+def key(row):
+    return tuple(row[k] for k in blocks.KEYS)
+
+
+def unpack(rows, daily):
+    """Check separate daily ledgers against every two-date summary."""
+    remaining = {key(r):r for r in daily}
+    assert len(remaining) == len(daily)
+    for r in rows:
+        if r["mode"] == "rush":
+            parts = [remaining.pop(key(dict(r,day=date))) for date in r["day"].split("+")]
+            counts = blocks.combine(*parts)
+            compare(counts, {k:v for k,v in r.items() if not k.startswith("roc_")})
+    assert not remaining
+    return [r for r in rows if r["mode"] == "day"] + daily
+
+
+def verify_revision():
+    """Only the stress reporting accommodation changed after first decode."""
+    original = b.ROOT/"lock-predecode.json"
+    assert b.digest(original) == "a1275fe1d35bf5061bdf23632d0a7503d06ddbf06df1aac2665ff09e81964cb1"
+    before, after = b._read(original), b._read(b.ROOT/"lock.json")
+    for group,names in (("sources",("metrics.py","benchmark.py")),
+                        ("audits",("blocks.py","breakdown.py"))):
+        for name in names:
+            before[group][name] = after[group][name]
+    assert before == after
+
+
 def verify(folder=b.ROOT, *, smoke=False, paths=False):
+    verify_revision()
     fitted = b.check_lock()
     compare(fitted[1],c.fit(fitted[0]))
     audit = b.Audit() if paths else None
@@ -58,20 +89,39 @@ def verify(folder=b.ROOT, *, smoke=False, paths=False):
             rows = records(folder)
             report = folder/"report.json"
             draws = 100 if smoke else m.DRAWS
-        totals = population(rows,days)
-        compare(b._read(report),m.summarize(rows,days,seeds,tapes,draws))
+        pooled = not (validation or smoke)
+        if pooled:
+            daily = b.previous.read_rows(folder/"rush-daily.csv")
+            raw = unpack(rows,daily)
+            summary, detail = blocks.summarize(rows,seeds,tapes)
+        else:
+            raw = rows
+            summary = m.summarize(rows,days,seeds,tapes,draws)
+            if not validation:
+                detail = breakdown.evaluate(rows,days,seeds,tapes,draws)
+        totals = population(raw,days)
+        compare(b._read(report),summary)
         if not validation:
-            compare(b._read(folder/"breakdown.json"),breakdown.evaluate(rows,days,seeds,tapes,draws))
+            compare(b._read(folder/"breakdown.json"),detail)
         if paths:
-            keys = ("mode","day","task","profile","seed","tape","policy")
-            expected = {tuple(r[k] for k in keys):r for r in rows}
-            for d,z in product(days,m.MODES):
+            expected = {key(r):r for r in rows}
+            for d,z in product(days,("day",) if pooled else m.MODES):
                 group = c.panel(d,z,fitted[0])
                 for r in b.evaluate(group,d,z,fitted,seeds,tapes,audit):
-                    compare(expected.pop(tuple(r[k] for k in keys)),r)
+                    compare(expected.pop(key(r)),r)
                 print("Verified paths",d,z,audit.count,flush=True)
+            if pooled:
+                unpaired = {key(r):r for r in daily}
+                for pair in blocks.PAIRS:
+                    events,count,actual = blocks.batch((pair,fitted,True))
+                    assert count == 2*len(m.TASKS)*len(m.PROFILES)*len(tapes)*(2+2*len(seeds))
+                    for r in events:
+                        compare(expected.pop(key(r)),r)
+                    for r in actual:
+                        compare(unpaired.pop(key(r)),r)
+                assert not unpaired
             assert not expected
-    return totals,len(rows)//len(m.POLICIES),len(rows)
+    return totals,len(raw)//len(m.POLICIES),len(raw)
 
 
 if __name__ == "__main__":

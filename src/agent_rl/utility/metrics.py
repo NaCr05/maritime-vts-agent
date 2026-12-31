@@ -39,22 +39,27 @@ def _false_positives(arm, weights):
     return result
 
 
-def validated(rows, days, seeds, tapes, draws):
+def validated(rows, days, seeds, tapes, draws, modes=MODES):
     """Validate all arms before comparing them or constructing descriptive slices."""
     if draws < 1 or any(not a or len(set(a)) != len(a) for a in (days, seeds, tapes)):
         raise ValueError("Invalid study axes")
     keys = ("mode", "task", "profile", "day", "seed", "tape", "policy")
     index = {tuple(r[k] for k in keys): r for r in rows}
-    expected = set(product(MODES, TASKS, PROFILES, days, seeds, tapes, POLICIES))
+    expected = set(product(modes, TASKS, PROFILES, days, seeds, tapes, POLICIES))
     if len(rows) != len(index) or set(index) != expected:
         raise ValueError("Missing, duplicate or unexpected runs")
     support = {}
     populations = {}
-    for z, t, p, d in product(MODES, TASKS, PROFILES, days):
+    for z, t, p, d in product(modes, TASKS, PROFILES, days):
         ref = index[z, t, p, d, seeds[0], tapes[0], "dual"]
         counts = {k: ref[k] for k in SUPPORT}
         support[z, t, p, d] = dict(day=d, **counts)
-        if ref["quota"] != ref["full_n"] // PROFILES[p]:
+        first = ref.get("first_n", 0)
+        if "+" in d and (z != "rush" or not 0 < first < ref["full_n"]):
+            raise ValueError("Invalid daily partition")
+        if "+" not in d and first:
+            raise ValueError("Unexpected daily partition")
+        if ref["quota"] != first // PROFILES[p] + (ref["full_n"]-first) // PROFILES[p]:
             raise ValueError("Wrong service quota")
         n, y = ref["n"], ref["positive"]
         if not (0 < y < n and 0 < ref["full_positive"] - y < ref["full_n"] - n):
@@ -64,6 +69,8 @@ def validated(rows, days, seeds, tapes, draws):
                 raise ValueError("Inconsistent population or targets")
         for s, h, a in product(seeds, tapes, POLICIES):
             row = index[z, t, p, d, s, h, a]
+            if row.get("first_n",0) != first:
+                raise ValueError("Different daily populations")
             if row["queries"] != counts["quota"] or any(row[k] != counts[k] for k in SUPPORT):
                 raise ValueError("Mismatched support or paid queries")
             # Faults can alter waiting. Compare supervised paths on the same tape only.
@@ -73,7 +80,7 @@ def validated(rows, days, seeds, tapes, draws):
                     "immediate", "full_immediate")):
                 raise ValueError("Different supervised paths on the same tape")
     arrays = {}
-    for z, t, p, a in product(MODES, TASKS, PROFILES, POLICIES):
+    for z, t, p, a in product(modes, TASKS, PROFILES, POLICIES):
         arm = np.array([[fraction(index[z, t, p, d, s, h, a])
                          for s, h in product(seeds, tapes)] for d in days])
         if not np.isfinite(arm).all():
@@ -82,13 +89,13 @@ def validated(rows, days, seeds, tapes, draws):
     return support, arrays
 
 
-def summarize(rows, days, seeds, tapes, draws=DRAWS):
+def summarize(rows, days, seeds, tapes, draws=DRAWS, *, modes=MODES):
     """Report the original relative tests and a separate two-population safety check."""
     days, seeds, tapes = tuple(days), tuple(seeds), tuple(tapes)
-    support, arrays = validated(rows, days, seeds, tapes, draws)
+    support, arrays = validated(rows, days, seeds, tapes, draws, modes)
     weights = prior.bootstrap(len(days), draws)
     panels = []
-    for z, t, p in product(MODES, TASKS, PROFILES):
+    for z, t, p in product(modes, TASKS, PROFILES):
         daily = [support[z, t, p, d] for d in days]
         scores, recall, fpr, constraints = {}, {}, {}, {}
         for a in POLICIES:
