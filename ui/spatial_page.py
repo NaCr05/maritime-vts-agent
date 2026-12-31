@@ -51,7 +51,7 @@ def _check_delta(record, scores, arms):
             raise ValueError("Different query budgets")
 
 
-def _check_panel(p):
+def _check_panel(p, *, policies=POLICIES, pairs=m.PAIRS):
     dates = p["daily"]
     if (not dates or p["groups"] <= 0 or p["groups"] % len(dates)
             or len({r["day"] for r in dates}) != len(dates)
@@ -63,7 +63,7 @@ def _check_panel(p):
                 and r["quota"] == r["full_n"] // m.PROFILES[p["profile"]]):
             raise ValueError("Invalid daily counts")
     scores = p["summary"]
-    if set(scores) != set(POLICIES):
+    if set(scores) != set(policies):
         raise ValueError("Missing policies")
     for a, row in scores.items():
         if not isclose(row["queries"], p["quota"]/p["full_n"], abs_tol=1e-10):
@@ -80,7 +80,7 @@ def _check_panel(p):
             checks.extend((recall["stable"], fpr["stable"]))
         if p["constraints"][a]["stable"] is not m._all(checks):
             raise ValueError("Inconsistent constraint verdict")
-    if tuple((v["candidate"],v["control"]) for v in p["comparisons"]) != m.PAIRS:
+    if tuple((v["candidate"],v["control"]) for v in p["comparisons"]) != pairs:
         raise ValueError("Mismatched pairs")
     sizes = {"group": p["groups"], "day": len(dates), "trial": p["groups"] // len(dates)}
     for v in p["comparisons"]:
@@ -144,10 +144,10 @@ def _effects(record, key):
     return delta, interval
 
 
-def _scores(panel, pair):
-    for a in dict.fromkeys((pair["candidate"], pair["control"], *POLICIES)):
+def _scores(panel, pair, *, policies=POLICIES):
+    for a in dict.fromkeys((pair["candidate"], pair["control"], *policies)):
         row = panel["summary"][a]
-        display = {"策略": POLICIES[a]}
+        display = {"策略": policies[a]}
         for prefix, role in (("", "首见"), ("bg_", "背景")):
             display[role+"召回"] = _fmt(_recall(row["fixed_"+prefix+"fnr"]))
             display[role+"误报"] = _fmt(row["fixed_"+prefix+"fpr"])
