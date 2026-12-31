@@ -18,6 +18,12 @@ Built around **100 vessels and 131,907 CSV records**, this project connects loca
 
 ## Offline Agentic RL
 
+### Can spatial context reduce false alarms about sparse AIS reports?
+
+Open **AIS 轨迹分析 → Agentic RL 回放 → 时空建模与任务约束** or see the [nine-policy experiment](docs/spatial/README.md), [model](docs/spatial/MODEL.md) and [release protocol](docs/spatial/STATS.md). The study compares three matched Transformers and separately trained query-only, wait-only and joint policies under equal cumulative query budgets. Nine previously unused dates include one March day and eight April days.
+
+On the sparse task, joint RL reached 94.54% recall for new vessels but only 88.85% for background traffic. With the spatial classifier held fixed, the new-vessel false positive rate fell from 86.58% to 85.99%. Mean new-vessel delay fell by 5.62 seconds (paired 95% interval −13.70 to +1.44), while background delay rose by 32.35 seconds. Neither budget met the joint criteria. Omitting the [five-minute gap day](docs/spatial/SOURCES.md) left this conclusion unchanged.
+
 ### Can better query timing curb near-universal alerts?
 
 See the [eight-policy evaluation](docs/utility/README.md), [protocol](docs/utility/METHOD.md) and [data split](docs/utility/SOURCES.md), or open **AIS 轨迹分析 → Agentic RL 回放 → 决策收益与双重约束**. We trained causal temporal Transformers, calibrated for recall and false positives in two vessel groups, and learned to schedule queries and waiting from full-day decision costs.
