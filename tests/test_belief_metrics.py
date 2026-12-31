@@ -146,3 +146,18 @@ def test_incomplete_or_unfunded_comparison():
     candidate[:, :, 0, -1] += 1
     with pytest.raises(ValueError):
         m.paired(candidate, ref)
+
+
+@pytest.mark.parametrize("policy", ["legacy", "erm", "dro", "adaptive"])
+def test_supervised_stops_are_paired_by_failure_tape(policy):
+    rows = list(schedules())
+    for row in rows:
+        if row["tape"] == TAPES[1]:
+            row["ticks"] += 1
+            row["full_ticks"] += 2
+    assert len(summarize(rows)["panels"]) == 8
+    changed = next(r for r in rows if r["tape"] == TAPES[1] and r["seed"] == TRIALS[1]
+                   and r["policy"] == policy)
+    changed["ticks"] -= 1
+    with pytest.raises(ValueError, match="supervised stopping"):
+        summarize(rows)

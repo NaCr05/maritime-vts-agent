@@ -115,8 +115,11 @@ def summarize(rows, days, seeds, tapes, draws=DRAWS):
                 row = index[mode, task, p, d, s, h, a]
                 if any(row[k] != support[k] for k in SUPPORT):
                     raise ValueError("Mismatched support")
-                if a in ("legacy", "erm", "dro") and any(
-                        row[k] != ref[k] for k in ("ticks", "full_ticks")):
+                # Replies and waiting can change across failure tapes. The supervised
+                # path is shared across classifiers and seeds within a tape only.
+                supervised = index[mode, task, p, d, seeds[0], h, "adaptive"]
+                if a in ("legacy", "erm", "dro", "adaptive") and any(
+                        row[k] != supervised[k] for k in ("ticks", "full_ticks")):
                     raise ValueError("Different supervised stopping times")
             daily.append(dict(day=d, **support))
         for a in POLICIES:
